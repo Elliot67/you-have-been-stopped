@@ -28,7 +28,6 @@ It is meant to be a **much simpler alternative** to LeechBlock NG: few options, 
 | 05  | [Countdown timer](./05-countdown-timer.md): remaining time shown on the page            |
 | 06  | [Popup](./06-popup.md): quick status from the toolbar                                   |
 | 07  | [Settings](./07-settings.md): managing groups and global settings                       |
-| 08  | [Statistics](./08-statistics.md)                                                        |
 | 09  | [Supported platforms](./09-platforms.md)                                                |
 
 ## Out of scope
@@ -38,6 +37,7 @@ It is meant to be a **much simpler alternative** to LeechBlock NG: few options, 
 - Password, lock or delay protecting the settings
 - Sync between devices
 - Time shown in the toolbar icon badge
+- Statistics or history of time spent (removed: not useful)
 - Blocking by keyword or by referrer
 - Inactivity detection
 - Safari and Chromium-based mobile browsers

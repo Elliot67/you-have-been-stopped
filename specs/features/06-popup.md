@@ -11,5 +11,5 @@ Quick status from the toolbar button (on Firefox for Android: from the extension
   - Not tracked (web page): site name and **Add to group**, to add the site to an existing group or to a new group pre-filled with it.
   - Not a web page: nothing about the current page.
 - **All groups**: name, remaining time, progress bar, warning icon if the group configuration looks wrong ([01](./01-site-groups.md)).
-- **No group yet**: empty state with a "Create a group" button leading to the settings.
-- Access to **Settings** and **Statistics**, at the bottom of the popup.
+- **No group yet**: a short muted sentence ("No group set up yet. Open the settings to create one.") above the Settings button. No creation button in the popup: it stays as light as possible.
+- Access to **Settings**, at the bottom of the popup.

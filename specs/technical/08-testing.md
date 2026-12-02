@@ -5,7 +5,7 @@ Two levels only: **unit** and **end-to-end**. No component tests.
 ## Unit tests (Vitest)
 
 - `vitest.config.ts` with `WxtVitest()` from `wxt/testing/vitest-plugin`: in-memory fake `browser` (`@webext-core/fake-browser`, real `storage` behaviour), WXT config and aliases. `fakeBrowser.reset()` in `beforeEach`.
-- Time controlled with `vi.useFakeTimers()` / `vi.setSystemTime()`; timezone fixed via `TZ` env in the test script (plus dedicated DST cases).
+- Time controlled with `vi.useFakeTimers()` / `vi.setSystemTime()`; timezone fixed to `Europe/Paris` (has DST) in `vitest.config.ts` (plus dedicated DST cases).
 - Files: `*.test.ts` next to the module.
 - Scope (logic only, no Vue):
   - `patterns`: LeechBlock syntax examples (`*`, `**`, `*+`, `+exception`, `#comment`, `www`, subdomains on/off, paths, non-ASCII, invalid lines).
@@ -17,8 +17,11 @@ Two levels only: **unit** and **end-to-end**. No component tests.
 
 ## End-to-end tests (Playwright, Chrome only)
 
-- Follows the [WXT Playwright example](https://wxt.dev/guide/essentials/e2e-testing.md): fixture launching Chromium with a persistent context and `--load-extension=.output/chrome-mv3`, extension built before the run.
-- Test sites: static HTML pages in `tests/e2e/pages/` served by a local server; fake hostnames (`social.test`, `video.test`) mapped with `--host-resolver-rules`.
+- Follows the [WXT Playwright example](https://wxt.dev/guide/essentials/e2e-testing.md): fixture in `tests/e2e/fixtures.ts` launching Playwright's Chromium (`channel: 'chromium'`, headless) with a persistent context and `--load-extension=.output/chrome-mv3`; it exposes `context`, `background` (service worker) and `extensionId`. `npm run test:e2e` builds before running.
+- Test sites: no server. Requests to real-looking URLs (e.g. `https://www.reddit.com/**`) are answered with local HTML through `context.route(...)` + `route.fulfill(...)`; the content script still sees the real URL. Shared HTML fixtures go in `tests/e2e/pages/`.
+- Extension pages are opened directly: `chrome-extension://${extensionId}/popup.html`. Opened as a tab, the popup would find itself as the current tab, so `openPopup()` in `pages.spec.ts` patches `tabs.query` with an init script to return the site tab.
+- Texts are compared through `message(background, key)` (helpers), because Chromium ignores `--lang` on macOS and follows the system language.
+- `screenshots.spec.ts` is a visual review helper, skipped unless `SCREENSHOTS_DIR` is set: it captures every screen in light and dark, desktop and mobile widths.
 - Time is not waited for: tests seed groups and usage through the service worker (`context.serviceWorkers()[0].evaluate(...)` writing to storage), e.g. usage = budget - 3 s.
 - Scenarios:
   - Tracked page shows the timer; untracked page shows nothing.
@@ -43,6 +46,8 @@ Manual checklist before each release, run with `wxt -b firefox` and `web-ext run
 | Grayscale mode applied and removed                    | ☐       | ☐               |
 | Bypass wait + buttons                                 | ☐       | ☐               |
 | Timer visible and collapsible                         | ☐       | ☐               |
-| Popup / settings / stats usable                       | ☐       | ☐ (portrait)    |
+| Popup / settings usable                               | ☐       | ☐ (portrait)    |
 | Host permission onboarding                            | ☐       | ☐               |
+| Popup shows the current page and "Add to group"       | ☐       | ☐               |
+| Export downloads a file, import accepts it            | ☐       | ☐               |
 | Background suspended then resumed keeps correct usage | ☐       | ☐               |

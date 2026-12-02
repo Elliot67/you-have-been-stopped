@@ -32,7 +32,6 @@
 | `applyFilter()` (`content.js`)                           | Grayscale mode            | [05](./05-content-script.md)       |
 | `updateTimer()` (`content.js`)                           | Countdown widget          | [05](./05-content-script.md)       |
 | Temporary override                                       | Bypass                    | [04](./04-tracking-engine.md)      |
-| `stats.html`                                             | Statistics page           | [06](./06-extension-pages.md)      |
 | Redirect to `blocked.html`                               | Not used: in-page overlay | [05](./05-content-script.md)       |
 
 ## Project layout
@@ -44,7 +43,6 @@ entrypoints/
   content/*.vue              # overlay, timer
   popup/                     # index.html, main.ts, App.vue
   options/                   # settings page
-  stats/                     # statistics page (folder form: .gitignore ignores any "stats.html" file)
   onboarding/                # Firefox "grant access" page
 components/                  # Vue components shared by extension pages
 utils/                       # pure, unit-tested logic
@@ -55,9 +53,9 @@ utils/                       # pure, unit-tested logic
   format.ts                  # durations, times
   messaging.ts               # ProtocolMap
   storage.ts                 # storage items, migrations
-  types.ts                   # Group, Settings, GroupUsage, GroupStats, PageState
+  types.ts                   # Group, Settings, GroupUsage, PageState
 assets/styles/               # design tokens and base CSS, see ui/
-locales/                     # en.yml, fr.yml
+locales/                     # en.yml, fr.yml (flat keys prefixed by area)
 tests/e2e/                   # Playwright specs, fixtures, static test pages
 ```
 

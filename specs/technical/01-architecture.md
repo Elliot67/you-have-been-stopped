@@ -14,13 +14,12 @@
                                                                      │
  ┌──────────────┐           storage.onChanged              ┌─────────▼─────────┐
  │ popup /      │ ◀──────────────────────────────────────▶ │ storage.local     │
- │ options /    │                                          └───────────────────┘
- │ stats        │
+ │ options      │                                          └───────────────────┘
  └──────────────┘
 ```
 
 - **The background is the single source of truth** for usage, expiry and bypass. Content scripts never decide; they render the `PageState` they receive.
-- Extension pages (popup, options, stats) read and write groups and settings directly through `utils/storage.ts`, and react to `storage.onChanged`. They read usage/stats from storage too (no message needed).
+- Extension pages (popup, options) read and write groups and settings directly through `utils/storage.ts`, and react to `storage.onChanged`. They read usage from storage too, and never write it.
 - The background reacts to group/settings changes (`storage.onChanged`): recompiles patterns, re-evaluates every open tab, pushes `state-changed` where the state changed.
 
 ## Background lifecycle
@@ -36,14 +35,14 @@
 
 ## Messages (`utils/messaging.ts`)
 
-| Message        | Direction                                 | Payload                      | Reply       |
-| -------------- | ----------------------------------------- | ---------------------------- | ----------- |
-| `getState`     | content → bg                              | `{ url }`                    | `PageState` |
-| `heartbeat`    | content → bg                              | `{ url, visible, hasFocus }` | `PageState` |
-| `grantBypass`  | content → bg                              | `{ groupIds, seconds }`      | `PageState` |
-| `closeTab`     | content → bg                              | -                            | -           |
-| `openOptions`  | content → bg                              | -                            | -           |
-| `stateChanged` | bg → content (`sendMessage` with `tabId`) | `PageState`                  | -           |
+| Message        | Direction                                          | Payload                      | Reply       |
+| -------------- | -------------------------------------------------- | ---------------------------- | ----------- |
+| `getState`     | content or popup → bg (no counting from the popup) | `{ url }`                    | `PageState` |
+| `heartbeat`    | content → bg                                       | `{ url, visible, hasFocus }` | `PageState` |
+| `grantBypass`  | content → bg                                       | `{ groupIds, seconds }`      | `PageState` |
+| `closeTab`     | content → bg                                       | -                            | -           |
+| `openOptions`  | content → bg                                       | -                            | -           |
+| `stateChanged` | bg → content (`sendMessage` with `tabId`)          | `PageState`                  | -           |
 
 ```ts
 interface PageState {

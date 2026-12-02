@@ -1,0 +1,78 @@
+/* Design tokens, see specs/ui/01-design-tokens.md. Shared by extension pages (:root) and in-page shadow roots (:host). */
+:root,
+:host {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-muted: #f1f1f1;
+  --color-ink: #111111;
+  --color-ink-muted: #6b6b6b;
+  --color-ink-soft: #4a4a4a;
+  --color-border: #111111;
+  --color-shadow: #111111;
+  --color-invert-bg: #111111;
+  --color-invert-ink: #ffffff;
+  --color-accent: #ffd43b;
+  --color-on-accent: #111111;
+  --color-warning: #ff922b;
+  --color-on-warning: #111111;
+  --color-warning-soft: #fff0e0;
+  --color-danger: #fa5252;
+  --color-on-danger: #111111;
+  --color-sky: #74c0fc;
+  --color-green: #8ce99a;
+  --color-on-color: #111111;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --border: 2px solid var(--color-border);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-pill: 6px;
+  --radius-round: 999px;
+  --shadow-sm: 2px 2px 0 var(--color-shadow);
+  --shadow-md: 4px 4px 0 var(--color-shadow);
+  --shadow-lg: 6px 6px 0 var(--color-shadow);
+  --focus-ring: 3px solid var(--color-ink-muted);
+
+  --duration-fast: 100ms;
+  --easing: ease-out;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root,
+  :host {
+    --color-bg: #121212;
+    --color-surface: #1c1c1c;
+    --color-muted: #2e2e2e;
+    --color-ink: #efefef;
+    --color-ink-muted: #a0a0a0;
+    --color-ink-soft: #c4c4c4;
+    --color-border: #d6d6d6;
+    --color-shadow: #3c3c3c;
+    --color-invert-bg: #efefef;
+    --color-invert-ink: #121212;
+    --color-accent: #e6bf35;
+    --color-on-accent: #111111;
+    --color-warning: #e8833a;
+    --color-on-warning: #111111;
+    --color-warning-soft: #3a2618;
+    --color-danger: #e05555;
+    --color-on-danger: #111111;
+    --color-sky: #5aa6e0;
+    --color-green: #5fbf72;
+    --color-on-color: #111111;
+
+    color-scheme: dark;
+  }
+}

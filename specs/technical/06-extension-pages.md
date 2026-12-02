@@ -2,24 +2,23 @@
 
 ## Entrypoints
 
-| Entrypoint    | Manifest                              | Notes                                                                                                |
-| ------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `popup/`      | `action.default_popup`                | Fluid width (full page on Firefox Android)                                                           |
-| `options/`    | `options_ui` with `open_in_tab: true` | Groups, global settings, import/export                                                               |
-| `stats/`      | Unlisted page                         | Opened from popup/options with `browser.tabs.create({ url: browser.runtime.getURL('/stats.html') })` |
-| `onboarding/` | Unlisted page                         | Firefox host permission request                                                                      |
+| Entrypoint    | Manifest                              | Notes                                      |
+| ------------- | ------------------------------------- | ------------------------------------------ |
+| `popup/`      | `action.default_popup`                | Fluid width (full page on Firefox Android) |
+| `options/`    | `options_ui` with `open_in_tab: true` | Groups, global settings, import/export     |
+| `onboarding/` | Unlisted page                         | Firefox host permission request            |
 
 All are Vue apps with `<meta name="viewport" content="width=device-width, initial-scale=1">`.
 
 ## Data access
 
-- Small composables wrapping storage items: `useGroups()`, `useSettings()`, `useUsage()`, `useStats()`, each reading once and updating on `item.watch()`.
+- Small composables wrapping storage items: `useGroups()`, `useSettings()`, `useUsage()`, each reading once and updating on `item.watch()`.
 - Writes go straight to storage; the background reacts to `storage.onChanged`.
 - Popup gets the current tab with `browser.tabs.query({ active: true, currentWindow: true })` and computes its state with the same pure utils (or asks `getState`).
 
 ## Options page
 
-- Group edit form works on a local copy, saved explicitly; warnings from `getGroupWarnings()` shown live.
+- Group edit form works on a local copy, saved explicitly; warnings from `getGroupWarnings()`, each under its field, plus a count summary above Save. Warnings appear only on non-pristine fields: once a field has been changed and left, or after a submit (which makes every field non-pristine). When editing an existing group, every field starts non-pristine, so its warnings show at once. They never block saving, but the submit that reveals hidden warnings does not save (focus moves to the first one); the next submit saves.
 - Delete / restart / import confirmations are inline (no `confirm()`).
 
 ## Import / export
@@ -30,5 +29,6 @@ All are Vue apps with `<meta name="viewport" content="width=device-width, initia
 ## i18n
 
 - `@wxt-dev/i18n` module, messages in `locales/en.yml` (reference) and `locales/fr.yml` (machine-translated at first).
-- Every UI string goes through `i18n.t()`, including content script UI.
+- Flat keys prefixed by area (`common_`, `validation_`, `content_`, `popup_`, `options_`, `onboarding_`; a few shared keys have no prefix), `$1`, `$2`... for substitutions. `tests/locales.test.ts` checks both files have the same keys and substitutions.
+- Every UI string goes through `t()` (`utils/i18n.ts`, a thin wrapper over the typed `i18n.t` from `#i18n`), including content script UI.
 - Durations and times formatted with `Intl` (`Intl.DateTimeFormat` for reset times, custom `m:ss` for timers).

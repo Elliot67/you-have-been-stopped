@@ -18,7 +18,6 @@ Specs live in [`specs/`](./specs), in English, split in three folders. Read the 
 | [05-countdown-timer.md](./specs/features/05-countdown-timer.md) | Remaining time shown on the page                                       |
 | [06-popup.md](./specs/features/06-popup.md)                     | Toolbar popup                                                          |
 | [07-settings.md](./specs/features/07-settings.md)               | Settings page, first launch, import/export, languages                  |
-| [08-statistics.md](./specs/features/08-statistics.md)           | Statistics page                                                        |
 | [09-platforms.md](./specs/features/09-platforms.md)             | Supported browsers, mobile, site access, privacy                       |
 
 ### Technical (`specs/technical/`): how it is built
@@ -31,7 +30,7 @@ Specs live in [`specs/`](./specs), in English, split in three folders. Read the 
 | [03-matching-and-periods.md](./specs/technical/03-matching-and-periods.md)   | Pattern compilation and period computation (LeechBlock ports)        |
 | [04-tracking-engine.md](./specs/technical/04-tracking-engine.md)             | Heartbeats, accounting, bypass, settings changes                     |
 | [05-content-script.md](./specs/technical/05-content-script.md)               | Overlay, grayscale, timer injection                                  |
-| [06-extension-pages.md](./specs/technical/06-extension-pages.md)             | Popup, options, stats, onboarding, i18n                              |
+| [06-extension-pages.md](./specs/technical/06-extension-pages.md)             | Popup, options, onboarding, i18n                                     |
 | [07-platforms-permissions.md](./specs/technical/07-platforms-permissions.md) | Manifest, permissions, Firefox / Android differences                 |
 | [08-testing.md](./specs/technical/08-testing.md)                             | Vitest unit tests, Playwright E2E (Chrome), Firefox manual checklist |
 | [09-build-and-release.md](./specs/technical/09-build-and-release.md)         | Scripts, Android dev, release steps                                  |
@@ -44,7 +43,7 @@ Specs live in [`specs/`](./specs), in English, split in three folders. Read the 
 | [01-design-tokens.md](./specs/ui/01-design-tokens.md)         | Black and white + yellow accent (light/dark), type, spacing, shadows |
 | [02-components.md](./specs/ui/02-components.md)               | Buttons, inputs, cards, progress bars, banners...                    |
 | [03-in-page-ui.md](./specs/ui/03-in-page-ui.md)               | Blocking screen and timer visuals                                    |
-| [04-extension-pages.md](./specs/ui/04-extension-pages.md)     | Popup, settings, statistics, onboarding layouts                      |
+| [04-extension-pages.md](./specs/ui/04-extension-pages.md)     | Popup, settings, onboarding layouts                                  |
 
 ## Framework docs
 
@@ -57,3 +56,10 @@ Specs live in [`specs/`](./specs), in English, split in three folders. Read the 
 - Styling: plain CSS with the design tokens from `specs/ui/01-design-tokens.md`, no CSS framework.
 - Formatting: Prettier (`.prettierrc` must not be modified). No linter.
 - Tests: unit (Vitest) and E2E (Playwright, Chrome) only, no component tests.
+
+## Commands
+
+- `npm run compile`: type check. `npm run format` / `npm run format:check`: Prettier.
+- `npm run test`: unit tests (Vitest). `npm run test:e2e`: build + E2E (Playwright, Chromium).
+- `test` runs inside the Claude Code sandbox (`allowLocalBinding` in `.claude/settings.json`). `test:e2e` launches Chromium, which the sandbox blocks: run it outside the sandbox.
+- Before considering a feature done: `compile`, `format:check`, `test` and `test:e2e` all pass.

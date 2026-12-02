@@ -11,7 +11,7 @@ interface Group {
   enabled: boolean;
   sites: string; // raw text, source of truth (like LeechBlock)
   budgetMinutes: number; // >= 0, total minutes (UI edits it as hours + minutes)
-  periodSeconds: 3600 | 43200 | 86400 | 604800;
+  periodSeconds: 1800 | 3600 | 7200 | 10800 | 14400 | 21600 | 28800 | 43200 | 86400 | 604800;
   activeDays: Weekdays;
   blockMode: 'overlay' | 'grayscale';
 }
@@ -29,13 +29,6 @@ interface GroupUsage {
   lastCountedAt: number; // epoch ms, dedup and gap capping
   bypass?: { grantedSeconds: number; remainingSeconds: number; grantedAt: number };
 }
-
-interface GroupStats {
-  startedAt: number;
-  totalSeconds: number; // includes inactive days and bypass time
-  bypassCount: number;
-  bypassSeconds: number;
-}
 ```
 
 ## Storage items (`utils/storage.ts`)
@@ -47,15 +40,14 @@ All in `storage.local`, defined with `storage.defineItem` with `version` and `mi
 | `local:groups`   | `Group[]`                     | `[]`           |
 | `local:settings` | `Settings`                    | defaults above |
 | `local:usage`    | `Record<groupId, GroupUsage>` | `{}`           |
-| `local:stats`    | `Record<groupId, GroupStats>` | `{}`           |
 
-- Only the background writes `usage` and `stats` (at most once per heartbeat, ~every 5 s while counting).
-- Group deletion removes its `usage` and `stats` entries (done by the background when it sees the group disappear).
+- Only the background writes `usage` (at most once per heartbeat, ~every 5 s while counting).
+- Group deletion removes its `usage` entry (done by the background when it sees the group disappear).
 - Group order = array order = creation order. No reordering.
 
 ## Validation (`utils/validation.ts`)
 
-Pure function `getGroupWarnings(group): GroupWarning[]` used by popup and options. Never blocks saving.
+Pure function `getGroupWarnings(group): GroupWarning[]` used by popup and options. Never blocks saving. In the group form each warning is shown under its field: `noName` under the name, `noSites` and `invalidLines` under the sites, `zeroBudget` and `budgetCoversPeriod` under the budget, `noActiveDay` under the active days.
 
 | Warning              | Condition                                         |
 | -------------------- | ------------------------------------------------- |
@@ -72,4 +64,4 @@ Pure function `getGroupWarnings(group): GroupWarning[]` used by popup and option
 { "app": "you-have-been-stopped", "version": 1, "groups": [...], "settings": {...} }
 ```
 
-Import validates the shape, regenerates missing ids, runs migrations if `version` is older, then replaces `groups` and `settings`. Usage and stats of groups whose id no longer exists are removed.
+Import validates the shape (`periodSeconds` must be exactly one of the values above), regenerates missing ids, runs migrations if `version` is older, then replaces `groups` and `settings`. Usage of groups whose id no longer exists is removed.

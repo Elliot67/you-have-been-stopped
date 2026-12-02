@@ -4,11 +4,11 @@
 
 - `matches: ['<all_urls>']`, `runAt: 'document_start'`, top frame only (`allFrames: false`).
 - Exits immediately for non-http(s) pages.
-- Sends `getState` on start. Not tracked → listens for `stateChanged` and URL changes only, no heartbeat, no UI.
+- Sends `getState` on start, retried with backoff (0.5 s to 30 s) until a first state arrives (background still starting, e.g. Firefox session restore). Not tracked → listens for `stateChanged` and URL changes only, no heartbeat, no UI.
 
 ## In-page UI
 
-- Built with Vue and WXT `createShadowRootUi` (`wxt/utils/content-script-ui/shadow-root`), `isolateEvents: true`, styles injected in the shadow root.
+- Built with Vue and WXT `createShadowRootUi` (`wxt/utils/content-script-ui/shadow-root`), open shadow roots, host tags `yhbs-overlay` and `yhbs-timer`. `cssInjectionMode: 'manual'`: `tokens.css` and the component CSS are imported `?inline` and injected in each shadow root, so nothing is fetched before mounting (no content flash) and no CSS is web-accessible.
 - All sizes in `px` inside the shadow root (the site's root font-size must not leak in). The site's viewport meta is never touched.
 - Two independent UIs: timer and overlay.
 
@@ -19,11 +19,11 @@ Mounted when `expired && blockMode === 'overlay'`, as early as `document.documen
 - Host: `position: fixed; inset: 0; z-index: 2147483647`.
 - Input lock: focus trapped in the dialog; `keydown`/`keyup`/`keypress` stopped on `window` capture phase unless the target is inside the overlay; `touchmove` and `wheel` prevented.
 - Scroll lock: save inline `overflow` of `html` and `body`, set `hidden`, restore on unmount.
-- Media: on mount pause every `HTMLMediaElement`; while mounted, a capture-phase `play` listener on `document` pauses any media that starts.
+- Media: on mount pause every `HTMLMediaElement`, including inside open shadow roots; while mounted, a capture-phase `play` listener on `document` pauses any media that starts, and a sweep every second catches players inside shadow roots (`play` does not cross them).
 - Fullscreen: `document.exitFullscreen()` if `document.fullscreenElement`.
 - Resilience: `MutationObserver` on `document.documentElement` re-appends the host if removed. Not meant to resist DevTools.
 - Bypass wait: 5 s countdown driven by `setInterval`, paused while `document.hidden`, reset each time the overlay is mounted.
-- Button → `grantBypass` with `expiredGroupIds`.
+- Button → `grantBypass` with `expiredGroupIds`. On success the overlay is removed as soon as the background answers (no confirmation delay).
 - "Close tab" → `closeTab`. "Settings" → `openOptions` message, the background calls `browser.runtime.openOptionsPage()` (not available to content scripts).
 - Accessibility: `role="dialog"`, `aria-modal="true"`, `aria-labelledby`.
 
@@ -37,7 +37,13 @@ Same as LeechBlock `applyFilter()`:
 ## Timer
 
 - Shown when `tracked && showTimer && !(overlay shown)`, hidden when `document.fullscreenElement`.
-- Host: `position: fixed`, corner from `timerCorner`, 8 px + `env(safe-area-inset-*)`, `z-index: 2147483646`.
+- Host: `position: fixed`, corner from `timerCorner`, 4 px + `env(safe-area-inset-*)`, `z-index: 2147483646`.
 - Local interpolation with `setInterval(1000)` from the last `PageState` when `counting`.
 - State: normal / warning (`remaining < WARN_SECONDS`, constant = 60) / paused (`!counting`) / bypass / expired.
-- Collapsed state kept in memory only.
+- Collapsed state kept in memory only. No tooltip: only the time (or the collapsed dot) is shown.
+
+## Known limitations
+
+- Media inside iframes or not attached to the document (`new Audio()`) is not paused.
+- Chrome does not re-inject content scripts into open tabs after an extension update or reload: those tabs are neither tracked nor blocked until reloaded.
+- Elements the site puts in the browser top layer (modal `<dialog>`, popovers) can appear above the overlay.

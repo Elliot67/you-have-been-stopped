@@ -1,0 +1,181 @@
+/* Countdown timer, injected in the `yhbs-timer` shadow root after the design tokens. Sizes in px only. */
+
+:host {
+  position: fixed !important;
+  z-index: 2147483646 !important;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+:host([data-corner='top-left']) {
+  top: calc(4px + env(safe-area-inset-top, 0px)) !important;
+  left: calc(4px + env(safe-area-inset-left, 0px)) !important;
+}
+
+:host([data-corner='top-right']) {
+  top: calc(4px + env(safe-area-inset-top, 0px)) !important;
+  right: calc(4px + env(safe-area-inset-right, 0px)) !important;
+}
+
+:host([data-corner='bottom-right']) {
+  bottom: calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+  right: calc(4px + env(safe-area-inset-right, 0px)) !important;
+}
+
+:host([data-corner='bottom-left']) {
+  bottom: calc(4px + env(safe-area-inset-bottom, 0px)) !important;
+  left: calc(4px + env(safe-area-inset-left, 0px)) !important;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+p {
+  margin: 0;
+}
+
+.anchor {
+  position: relative;
+  display: flex;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.anchor--top-right,
+.anchor--bottom-right {
+  justify-content: flex-end;
+}
+
+.timer {
+  appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  margin: 0;
+  padding: 0 8px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  box-shadow: none; /* no drop shadow: as discreet as possible */
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Larger hit area than the visible pill (about 44 px on touch screens). */
+.timer::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+}
+
+.timer:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Same plain surface in every state: states are told by the outline, the text color and the orange dot. */
+.timer--paused {
+  color: var(--color-ink-muted);
+  border-style: dashed;
+  border-color: var(--color-ink-muted);
+}
+
+.timer--bypass {
+  border-style: dashed;
+}
+
+.timer--expired {
+  color: var(--color-ink-muted);
+}
+
+.timer__content {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: opacity 80ms linear;
+}
+
+.timer__content--hidden {
+  opacity: 0;
+}
+
+.timer--collapsed {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: var(--radius-round);
+  background: var(--color-surface);
+}
+
+.timer--collapsed::after {
+  inset: -14px;
+}
+
+/* Dot: in the middle of the collapsed circle (blinking slowly while counting), before the time in the warning state. Orange when warning. */
+.timer__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--color-ink);
+}
+
+.timer--paused .timer__dot {
+  background: var(--color-ink-muted);
+}
+
+.timer--warning .timer__dot {
+  background: var(--color-warning);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .timer__dot--blinking {
+    animation: blink 2s ease-in-out infinite;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .timer--press {
+    animation: press 250ms var(--easing);
+  }
+}
+
+@keyframes press {
+  50% {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+}

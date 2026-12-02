@@ -1,0 +1,120 @@
+import { expect, test } from './fixtures';
+import { fakeSite, makeGroup, makeUsage, message, seed } from './helpers';
+
+test.beforeEach(async ({ context }) => {
+  await fakeSite(context, 'https://www.reddit.com/**');
+});
+
+test('expiry shows the overlay on all tabs of the group and blocks the page', async ({ background, context, page }) => {
+  const group = makeGroup({ budgetMinutes: 1 });
+  await seed(background, { groups: [group], usage: { [group.id]: makeUsage(group, 57) } });
+  const second = await context.newPage();
+  await second.goto('https://www.reddit.com/r/other');
+  await page.goto('https://www.reddit.com/');
+  await page.bringToFront();
+  await page.evaluate(() => (window as unknown as { startVideo: () => Promise<void> }).startVideo());
+  expect(await page.evaluate(() => (document.getElementById('video') as HTMLVideoElement).paused)).toBe(false);
+
+  await expect(page.getByTestId('yhbs-overlay')).toBeVisible({ timeout: 10_000 });
+  await expect(second.getByTestId('yhbs-overlay')).toBeVisible({ timeout: 5_000 });
+  await expect(page.getByTestId('yhbs-overlay')).toContainText(await message(background, 'content_timesUp'));
+
+  // Media paused, even when the site tries to play it again.
+  expect(await page.evaluate(() => (document.getElementById('video') as HTMLVideoElement).paused)).toBe(true);
+  await page.evaluate(() => (document.getElementById('video') as HTMLVideoElement).play().catch(() => {}));
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (document.getElementById('video') as HTMLVideoElement).paused)).toBe(true);
+
+  // Clicks, keys and scroll do not reach the page.
+  await page.mouse.click(60, 80);
+  await page
+    .locator('#counter')
+    .click({ force: true })
+    .catch(() => {});
+  await expect(page.locator('#counter')).toHaveText('Clicked 0');
+  await page.keyboard.type('abc');
+  expect(await page.locator('#text').inputValue()).toBe('');
+  await page.mouse.wheel(0, 800);
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('already expired site is blocked on load', async ({ background, page }) => {
+  const group = makeGroup({ budgetMinutes: 1 });
+  await seed(background, { groups: [group], usage: { [group.id]: makeUsage(group, 60) } });
+  await page.goto('https://www.reddit.com/');
+  await expect(page.getByTestId('yhbs-overlay')).toBeVisible();
+  // Mounted as early as possible: present by the time the DOM is ready.
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('yhbs-overlay')).toHaveCount(1, { timeout: 1000 });
+});
+
+test('bypass: wait, unblock all tabs, block again once consumed', async ({ background, context, page }) => {
+  test.setTimeout(60_000);
+  const group = makeGroup({ budgetMinutes: 1 });
+  await seed(background, {
+    groups: [group],
+    settings: { bypassDurationsSeconds: [6, 60], showTimer: true, timerCorner: 'top-left', matchAllSubdomains: false },
+    usage: { [group.id]: makeUsage(group, 60) },
+  });
+  const second = await context.newPage();
+  await second.goto('https://www.reddit.com/r/other');
+  await page.goto('https://www.reddit.com/');
+  await page.bringToFront();
+
+  const button = page.getByTestId('yhbs-bypass-6');
+  await expect(button).toBeVisible();
+  await expect(button).toBeDisabled();
+  await page.waitForTimeout(3000);
+  await expect(button).toBeDisabled();
+  await expect(button).toBeEnabled({ timeout: 4000 });
+  await expect(page.getByTestId('yhbs-wait')).toHaveAttribute('aria-valuenow', '100');
+  await button.click();
+
+  await expect(page.locator('yhbs-overlay')).toHaveCount(0, { timeout: 3000 });
+  await expect(second.locator('yhbs-overlay')).toHaveCount(0, { timeout: 3000 });
+  await expect(page.getByTestId('yhbs-timer')).toHaveAttribute('data-state', 'bypass');
+
+  // 6 s of extra time, consumed on the active tab, then the block comes back everywhere.
+  await expect(page.getByTestId('yhbs-overlay')).toBeVisible({ timeout: 15_000 });
+  await expect(second.getByTestId('yhbs-overlay')).toBeVisible({ timeout: 5_000 });
+  await expect(page.getByTestId('yhbs-bypass-6')).toBeDisabled();
+});
+
+test('grayscale mode: page usable, timer at 0:00', async ({ background, page }) => {
+  const group = makeGroup({ budgetMinutes: 1, blockMode: 'grayscale' });
+  await seed(background, { groups: [group], usage: { [group.id]: makeUsage(group, 60) } });
+  await page.goto('https://www.reddit.com/');
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).filter)).toBe('grayscale(1)');
+  await expect(page.locator('yhbs-overlay')).toHaveCount(0);
+  await page.locator('#counter').click();
+  await expect(page.locator('#counter')).toHaveText('Clicked 1');
+  const timer = page.getByTestId('yhbs-timer');
+  await expect(timer).toHaveText(/0:00/);
+  await expect(timer).toHaveAttribute('data-state', 'expired');
+});
+
+test('period reset unblocks the page', async ({ background, page }) => {
+  const group = makeGroup({ budgetMinutes: 1 });
+  await seed(background, { groups: [group], usage: { [group.id]: makeUsage(group, 60) } });
+  await page.goto('https://www.reddit.com/');
+  await expect(page.getByTestId('yhbs-overlay')).toBeVisible();
+  // The stored usage now belongs to a past period: the next heartbeat resets it.
+  const yesterday = makeUsage(group, 60);
+  yesterday.periodStart -= 86400 * 1000;
+  await seed(background, { usage: { [group.id]: yesterday } });
+  await expect(page.locator('yhbs-overlay')).toHaveCount(0, { timeout: 8000 });
+  await expect(page.getByTestId('yhbs-timer')).toBeVisible();
+});
+
+test('no bypass durations: the blocking screen offers no extra time', async ({ background, page }) => {
+  const group = makeGroup({ budgetMinutes: 1 });
+  await seed(background, {
+    groups: [group],
+    settings: { bypassDurationsSeconds: [], showTimer: true, timerCorner: 'top-left', matchAllSubdomains: false },
+    usage: { [group.id]: makeUsage(group, 60) },
+  });
+  await page.goto('https://www.reddit.com/');
+  await expect(page.getByTestId('yhbs-overlay')).toBeVisible();
+  await expect(page.locator('yhbs-overlay .bypass')).toHaveCount(0);
+});

@@ -25,5 +25,6 @@ Show the remaining time on tracked pages, so the block never comes as a surprise
 
 ## Interaction
 
-- Click / tap: shrinks into a small dot; click / tap again to restore. Applies to the current tab only, until reload.
-- Hover (desktop): shows group name and "used / budget". Same information on long press on mobile.
+- Only the time is shown: no group name, no tooltip.
+- Click / tap: morphs into a small circle; click / tap again to restore. Applies to the current tab only, until reload.
+- Shrunk: a dot in the middle of the circle blinks slowly while time is counting, so the user knows it still runs; it turns orange in the warning state. Expanded, the warning state shows the same orange dot before the time (the timer never gets a colored background).

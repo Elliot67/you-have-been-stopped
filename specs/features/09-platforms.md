@@ -15,7 +15,7 @@ Every feature behaves the same on all three. The only visible differences are im
 
 ## Mobile
 
-Every screen (blocking screen, timer, popup, settings, statistics) must be comfortable on a phone in portrait:
+Every screen (blocking screen, timer, popup, settings) must be comfortable on a phone in portrait:
 
 - Usable from 320 px wide, no horizontal scrolling.
 - Large enough touch targets, nothing reachable only by hovering.

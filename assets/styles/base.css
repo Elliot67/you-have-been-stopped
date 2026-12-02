@@ -1,0 +1,438 @@
+/*
+ * Base styles and component classes for extension pages, see specs/ui/02-components.md.
+ * Only tokens from tokens.css. Import order in each page: tokens.css, then base.css.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 800;
+}
+
+h2 {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 800;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Typography helpers */
+.text-small {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.text-tiny {
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.text-muted {
+  color: var(--color-ink-muted);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Button: .btn + .btn--primary | .btn--secondary | .btn--destructive | .btn--ghost, optional .btn--small, .btn--icon */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 40px;
+  padding: 0 var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--easing),
+    box-shadow var(--duration-fast) var(--easing);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.btn:disabled {
+  background: var(--color-surface);
+  color: var(--color-ink-muted);
+  border-style: dashed;
+  border-color: var(--color-ink-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+}
+
+.btn--destructive {
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+  font-weight: 700;
+}
+
+.btn--ghost,
+.btn--ghost:hover:not(:disabled),
+.btn--ghost:active:not(:disabled) {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
+  padding: 0 var(--space-2);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* Same as the blocking screen links: the straight underline turns wavy on hover / focus. */
+.btn--ghost:hover:not(:disabled),
+.btn--ghost:focus-visible {
+  text-decoration-style: wavy;
+}
+
+.btn--small {
+  height: 32px;
+  padding: 0 var(--space-3);
+  font-size: 13px;
+}
+
+.btn--icon {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+@media (pointer: coarse) {
+  .btn {
+    height: 44px;
+  }
+  .btn--small,
+  .btn--icon {
+    height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Inputs */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.field__label {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
+.field__help {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-ink-muted);
+}
+
+.input {
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.input:focus,
+.input:focus-visible {
+  box-shadow: var(--shadow-sm);
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+textarea.input {
+  resize: vertical;
+}
+
+/* Card */
+.card {
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .card--roomy {
+    padding: var(--space-5);
+  }
+}
+
+/* Chip */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Banner: pale warning card with the warning indicator + ink text + optional button (text never on bright orange). */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-warning-soft);
+  color: var(--color-ink);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.banner__text {
+  flex: 1 1 160px;
+  font-weight: 600;
+}
+
+/* Field warning: label highlighted in orange + indicator, message box right under the field. */
+.field__label-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.field__label--warning {
+  padding: 0 var(--space-1);
+  border-radius: 4px;
+  background: var(--color-warning);
+  color: var(--color-on-warning);
+}
+
+.field__warnings {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.field__warning {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-warning-soft);
+  color: var(--color-ink);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
+/* Comment lines of the sites editor (Custom Highlight API through OpaqueRange, Chromium only for now). */
+::highlight(yhbs-site-comment) {
+  color: var(--color-ink-muted);
+}
+
+/* Native select with a chevron icon: wrap the select and an AppIcon in .select. */
+.select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+
+.select > select {
+  min-width: 180px;
+  max-width: 100%;
+  padding-right: 40px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.select > svg {
+  position: absolute;
+  right: var(--space-3);
+  pointer-events: none;
+}
+
+@media (pointer: coarse) {
+  .select > select {
+    min-height: 44px;
+  }
+}
+
+/* Empty state */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 2px dashed var(--color-ink-muted);
+  border-radius: var(--radius-md);
+}
+
+/*
+ * Segmented control: .segmented > button[aria-pressed].
+ * Inner lines are the border-colored background showing through 2 px gaps, so the control can wrap on narrow
+ * screens (each row filling the width) and still look like one outlined block.
+ */
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 100%;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-border);
+}
+
+.segmented > button {
+  flex: 1 1 auto;
+  min-height: 36px;
+  min-width: 40px;
+  padding: 0 var(--space-3);
+  border: none;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.segmented > button[aria-pressed='true'] {
+  background: var(--color-invert-bg);
+  color: var(--color-invert-ink);
+}
+
+.segmented > button:focus-visible {
+  outline-offset: -4px;
+}
+
+@media (pointer: coarse) {
+  .segmented > button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .btn:hover:not(:disabled),
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+.page__header,
+.form-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/*
+ * Text next to a switch: color only, never weight (no width jump). On: ink label, darker help.
+ * Off: softer label, muted help (the switch itself shows the state).
+ */
+.switch-label--off {
+  color: var(--color-ink-soft);
+}
+
+.switch-help--on {
+  color: var(--color-ink-soft);
+}
+
+/* Section title: plain text after a small square marker in the title color (same color for every title). */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.section-title::before {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: var(--border);
+  border-radius: 3px;
+  background: var(--color-sky);
+}

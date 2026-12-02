@@ -20,14 +20,14 @@ Let the user define named groups of websites sharing a single time budget.
 
 One pattern per line. Same syntax as LeechBlock NG, reduced to:
 
-| Syntax        | Meaning                                        | Example                          |
-| ------------- | ---------------------------------------------- | -------------------------------- |
-| `domain`      | The site, with or without `www.`               | `reddit.com`                     |
-| `domain/path` | Only pages whose address starts with this path | `youtube.com/shorts`             |
-| `*`           | Any text, without crossing a `/`               | `*.reddit.com`, `x.com/*/status` |
-| `**`          | Any text, including `/`                        | `example.com/**/comments`        |
-| `+pattern`    | Exception: never tracked nor blocked           | `+reddit.com/r/programming`      |
-| `#text`       | Comment, ignored                               | `# work stuff`                   |
+| Syntax        | Meaning                                                                                                      | Example                          |
+| ------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------- |
+| `domain`      | The site, with or without `www.` (the whole host name: `example.com` does not cover `example.community.org`) | `reddit.com`                     |
+| `domain/path` | Only pages whose address starts with this path                                                               | `youtube.com/shorts`             |
+| `*`           | Any text, without crossing a `/`                                                                             | `*.reddit.com`, `x.com/*/status` |
+| `**`          | Any text, including `/`                                                                                      | `example.com/**/comments`        |
+| `+pattern`    | Exception: never tracked nor blocked                                                                         | `+reddit.com/r/programming`      |
+| `#text`       | Comment, ignored                                                                                             | `# work stuff`                   |
 
 - By default `reddit.com` covers `reddit.com` and `www.reddit.com` only, like LeechBlock. Other subdomains are added with `*.reddit.com`, or by turning on the global setting **Match all subdomains** (see [07](./07-settings.md)).
 - `http://`, `https://`, a leading `www.` and a trailing `/` are ignored when typed.
@@ -38,18 +38,25 @@ One pattern per line. Same syntax as LeechBlock NG, reduced to:
 
 A shorter list than LeechBlock:
 
-| Period   | Resets                  |
-| -------- | ----------------------- |
-| 1 hour   | Every hour, on the hour |
-| 12 hours | At 00:00 and 12:00      |
-| 1 day    | At midnight             |
-| 1 week   | Sunday at midnight      |
+| Period     | Resets                           |
+| ---------- | -------------------------------- |
+| 30 minutes | On the hour and on the half hour |
+| 1 hour     | Every hour, on the hour          |
+| 2 hours    | At 00:00, 02:00, 04:00...        |
+| 3 hours    | At 00:00, 03:00, 06:00...        |
+| 4 hours    | At 00:00, 04:00, 08:00...        |
+| 6 hours    | At 00:00, 06:00, 12:00 and 18:00 |
+| 8 hours    | At 00:00, 08:00 and 16:00        |
+| 12 hours   | At 00:00 and 12:00               |
+| 1 day      | At midnight                      |
+| 1 week     | Sunday at midnight               |
 
-All times are local. Reset times are not configurable.
+All times are local: periods up to 12 hours are aligned on midnight. Reset times are not configurable.
 
 ## Active days
 
-- On a day that is not checked, the group never blocks, and time spent does not consume the budget (it is still counted in the statistics).
+- Shown starting on the first day of the week of the user's region (Monday in France, Sunday in the US). An "Every day" button selects all days at once.
+- On a day that is not checked, the group never blocks, and time spent does not consume the budget.
 
 ## A site in several groups
 
@@ -63,11 +70,11 @@ All times are local. Reset times are not configurable.
 - Every change applies immediately, at any time, including while a site is blocked.
 - Lowering the budget below the time already used blocks immediately; raising it unblocks immediately.
 - Changing the period starts a new period with zero usage.
-- Deleting a group also deletes its usage and its statistics.
+- Deleting a group also deletes its usage.
 
 ## Questionable configurations
 
-A configuration that looks wrong can always be **saved**, so the user is never stuck. A visible warning tells them something looks off, on the group in the list and in the edit form:
+A configuration that looks wrong can always be **saved**, so the user is never stuck. A visible warning tells them something looks off: a warning indicator next to the group name in the list and in the popup, and in the edit form a message under the field concerned:
 
 | Case                 | Behaviour                                        | Warning                                                    |
 | -------------------- | ------------------------------------------------ | ---------------------------------------------------------- |

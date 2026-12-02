@@ -23,22 +23,30 @@ MV3 backgrounds can be suspended at any time, so LeechBlock's in-memory `setInte
    - tab is the active tab of its window (background's own tab state, not the payload)
    - desktop: `windowId === focusedWindowId` and `focusedWindowId !== WINDOW_ID_NONE`
    - Android (`browser.windows` undefined): `hasFocus && visible` from the payload
-4. Compute the elapsed time for this tab: the background keeps per tab `{ lastHeartbeatAt, wasCounting }` in memory. `tabDelta = wasCounting ? clamp(now - lastHeartbeatAt, 0, MAX_GAP_MS) : 0`, with `MAX_GAP_MS = 10000` (gap after sleep or suspension is not counted, clock going backward counts 0). Then store `{ lastHeartbeatAt: now, wasCounting: counting }`. Time is therefore credited for the interval _ending_ at this heartbeat, only if the tab was counting at its start.
+4. Compute the elapsed time for this tab: the background keeps per tab `{ lastHeartbeatAt, countingGroupIds }` in memory (the groups the tab was counting for at the start of the interval, so an SPA navigation credits the interval to the groups it started on). `tabDelta = now - lastHeartbeatAt` if the tab was counting and `0 < gap <= MAX_GAP_MS` (10000), else 0 (a gap after sleep or suspension counts nothing, a clock going backward counts 0). Then store `{ lastHeartbeatAt: now, countingGroupIds }`, with `countingGroupIds` empty when the tab is not counting or the page is blocked right now. A `getState` (page load) deletes the tab's clock, so an interval is never credited across a full navigation. Time is therefore credited for the interval _ending_ at this heartbeat, only if the tab was counting at its start.
 5. For each matching group, dedup across tabs: `delta = min(tabDelta, now - usage.lastCountedAt)` (two tabs of the same group never count the same interval twice), then:
    - Active day and not expired → `usedSeconds += delta`.
    - Expired with bypass → `bypass.remainingSeconds -= delta` (clear bypass at 0).
    - Expired without bypass → nothing.
-   - `stats.totalSeconds += delta` (also on inactive days and during bypass); during bypass also `stats.bypassSeconds += delta`.
    - If `delta > 0`: `usage.lastCountedAt = now`.
-6. Persist changed usage/stats.
+6. Persist changed usage.
 7. If a group's expired state changed, push `stateChanged` to every other tab matching it.
 8. Reply with `PageState`.
 
 Expired = active day && `usedSeconds >= budgetMinutes * 60` && no bypass with `remainingSeconds > 0`.
 
+Additional rules:
+
+- A page blocked by one of its groups credits no group at all (time on a blocked page does not count).
+- A fresh usage starts with `lastCountedAt = periodStart`, so after a reset only the time inside the new period counts. A `lastCountedAt` in the future (clock went backward) is reset to now.
+- `PageState` (most constrained group, `counting`) only considers groups on an active day, falling back to all groups when none is.
+- A bypass left over when the budget is no longer used up (budget raised) is dropped: it never comes back silently.
+- Every `PageState` carries `computedAt`; the page ignores a state older than the last one applied (within 60 s, in case the clock jumped back).
+- Every operation runs in one promise queue (no interleaved read-modify-write). Groups, settings and usage are read with a single `storage.local.get` before reconciling, so groups and usage written together are never seen half-applied.
+
 ## Bypass
 
-- `grantBypass { groupIds, seconds }`: for each group that is currently expired, set `bypass = { grantedSeconds: seconds, remainingSeconds: seconds, grantedAt: now }`, `stats.bypassCount++`, set `lastCountedAt = now`, persist, push `stateChanged` to all matching tabs.
+- `grantBypass { groupIds, seconds }`: for each group that is currently expired, set `bypass = { grantedSeconds: seconds, remainingSeconds: seconds, grantedAt: now }`, set `lastCountedAt = now`, persist, push `stateChanged` to all matching tabs.
 - `seconds` must be one of `settings.bypassDurationsSeconds` (otherwise ignored).
 - The 5 s wait is enforced in the content UI only (front-end friction by design).
 
