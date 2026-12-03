@@ -6,9 +6,16 @@
 | ------------- | ------------------------------------- | ------------------------------------------ |
 | `popup/`      | `action.default_popup`                | Fluid width (full page on Firefox Android) |
 | `options/`    | `options_ui` with `open_in_tab: true` | Groups, global settings, import/export     |
-| `onboarding/` | Unlisted page                         | Firefox host permission request            |
+| `onboarding/` | Unlisted page                         | Host permission request                    |
 
 All are Vue apps with `<meta name="viewport" content="width=device-width, initial-scale=1">`.
+
+## Shared components and assets
+
+- `components/MikeIllustration.vue`: Mike's poses (`watch`, `notice`, `sleep`) as `<img>`, decorative, fixed `size` or fluid; AVIF files in `assets/media/mike/` bundled by Vite.
+- `components/AccessBanner.vue`: missing access banner (popup and settings), emits `open`; the popup opens `onboarding.html` in a new tab, the settings navigate their tab to it.
+- Favicon: each `index.html` links `/icon/32.png` and `/icon/16.png` (from `public/icon/`).
+- Onboarding: once access is granted, "Open settings" replaces the onboarding tab with `options.html` (`location.assign`).
 
 ## Data access
 

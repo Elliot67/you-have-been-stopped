@@ -4,11 +4,15 @@
 
 A full page to manage groups and the few global settings. Always editable, with no password, lock or delay.
 
+## Intro
+
+- At the top of the page, above the "Settings" title: the extension name, a one-line description of what it does, and Mike checking his watch.
+
 ## First launch
 
-- No group exists. The settings page and the popup show an empty state inviting the user to create their first group.
+- No group exists. The settings page shows an empty state inviting the user to create their first group; the popup points to the settings.
 - No example group, no welcome tour.
-- On Firefox, if the extension was not granted access to websites, a banner explains why it is needed with a "Grant access" button (see [09](./09-platforms.md)).
+- If the extension does not have access to all websites (Firefox, or Chrome site access restricted by the user), the same banner as in the popup is shown; its "Grant access" button opens the onboarding page in this tab, the only place that asks for access (see [09](./09-platforms.md)).
 
 ## Groups
 

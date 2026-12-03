@@ -126,8 +126,10 @@ test('popup: current page status and groups', async ({ background, context, page
   await page.goto('https://www.reddit.com/r/all');
 
   const popup = await openPopup(context, background, extensionId, 'https://www.reddit.com/*');
-  await expect(popup.getByTestId('popup-current')).toContainText('Social');
+  await expect(popup.getByTestId('popup-current')).toContainText('reddit.com');
   await expect(popup.getByTestId('popup-current')).toContainText('14:00');
+  // The groups of the page are only listed below, not repeated in the card.
+  await expect(popup.getByTestId('popup-current')).not.toContainText('Social');
   await expect(popup.getByTestId(`popup-group-${social.id}`)).toContainText('14:00');
   await expect(popup.getByTestId(`popup-group-${news.id}`)).toContainText('News');
   await expect(popup.getByTestId('popup-open-settings')).toBeVisible();
@@ -185,4 +187,42 @@ test('settings: comment lines of the sites editor are highlighted where OpaqueRa
   await expect.poll(highlightSize).toBe(2);
   await page.getByTestId('group-sites').fill('reddit.com');
   await expect.poll(highlightSize).toBe(0);
+});
+
+test('missing access: settings show the popup banner, which leads to the onboarding page', async ({
+  background,
+  page,
+  extensionId,
+}) => {
+  await background.evaluate(() => chrome.storage.local.set({ missingHostAccess: true }));
+  await page.goto(`chrome-extension://${extensionId}/options.html`);
+  const banner = page.getByTestId('access-banner');
+  await expect(banner).toContainText(await message(background, 'common_missingAccess'));
+  await banner.getByTestId('access-banner-open').click();
+  await expect(page).toHaveURL(`chrome-extension://${extensionId}/onboarding.html`);
+
+  // Chrome always has access: success state, whose button replaces this tab with the settings.
+  await expect(page.getByTestId('onboarding-success')).toBeVisible();
+  const tabs = page.context().pages().length;
+  await page.getByTestId('onboarding-open-settings').click();
+  await expect(page).toHaveURL(`chrome-extension://${extensionId}/options.html`);
+  expect(page.context().pages()).toHaveLength(tabs);
+});
+
+test('Chrome site access restricted by the user: banner shown, gone once access is back', async ({
+  context,
+  page,
+  extensionId,
+}) => {
+  const settings = await context.newPage();
+  await settings.goto(`chrome-extension://${extensionId}/options.html`);
+  await expect(settings.getByTestId('access-banner')).toHaveCount(0);
+
+  // The user's own gesture, as in chrome://extensions > Details > Site access.
+  await page.goto(`chrome://extensions/?id=${extensionId}`);
+  await page.locator('select#hostAccess').selectOption('ON_CLICK');
+  await expect(settings.getByTestId('access-banner')).toBeVisible();
+
+  await page.locator('select#hostAccess').selectOption('ON_ALL_SITES');
+  await expect(settings.getByTestId('access-banner')).toHaveCount(0);
 });

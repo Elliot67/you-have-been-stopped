@@ -89,7 +89,7 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done.
 
 ### Review 3 (UI)
 
-- [x] Popup page: no border radius (Chrome popups are square), inner elements keep theirs
+- [x] Popup page: no border nor radius (Firefox rounds the panel and clipped our border), inner elements keep theirs
 - [x] Warnings redesigned: pale orange box with ink text (no more text on bright orange), orange highlight + "!" indicator on the label of the field concerned, message right under the field, bottom banner only counts them ("N points à vérifier")
 - [x] Settings list: no warning text nor orange card, only the "!" indicator after the name (tooltip lists the warnings)
 - [x] Settings list row: switch on the left, name + budget below, edit on the right; time left removed; toggling changes colors only (no layout jump)
@@ -109,38 +109,35 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done.
 - [ ] `web-ext lint` on the Firefox build: `npx web-ext lint -s .output/firefox-mv3`
 - [ ] Firefox manual checklist (`specs/technical/08-testing.md`), especially on Android: popup current page (the active-tab lookup may return the popup itself), export / import
 - [ ] Review the screenshots of every screen (`SCREENSHOTS_DIR=<dir> npx playwright test screenshots` after `npm run build`)
-- [ ] Validate the "Decisions taken alone" below (the stats-related ones are moot now)
-- [ ] Illustrations (flat, outlined, in the palette):
-  - [ ] Logo and favicon / extension icon (16, 32, 48, 96, 128 px in `public/icon/`)
-  - [ ] "Everything is fine" illustration (e.g. popup / settings empty or all-good state)
-  - [ ] "Blocked" illustration (blocking screen)
-  - Note: specs say "no decorative illustrations" (`specs/ui/00-design-principles.md` rule 10): update the rule when adding them
+- [x] Validate the "Decisions taken alone" and answer the questions
+- [x] Mike illustrations (`assets/media/mike/`, AVIF), always on the right of the content: watch in the settings intro (40 %, above on mobile), none in the popup, stop on the blocking screen (between chips and title on mobile), notice on onboarding, sleep once access is granted; specs updated
+- [x] Logo (Mike's head, 1024 px master not kept) → extension icons 16, 32, 48, 96, 128 px in `public/icon/`, toolbar icon, favicon of every page, Chrome store icon `store/chrome-icon-128.png`
+- [ ] Store images (PNG, in `store/`): screenshots 1280 x 800, small promo tile 440 x 280, optional marquee 1400 x 560
+- [ ] Firefox: check Mike on the blocking screen of a site with a strict CSP (`img-src 'self'`); hidden if refused
+- [ ] Chrome: restrict site access to "On click" in `chrome://extensions`, then "Grant access" on the onboarding page: Chrome should ask and restore access to all sites (native prompt, not testable in E2E)
 - [ ] Delete this file before release
 
-## Decisions taken alone (to validate)
+## Decisions taken alone (all validated)
 
-1. **i18n**: `@wxt-dev/i18n` with `locales/en.yml` / `fr.yml`, flat keys prefixed by area (`popup_`, `options_`...). Everything goes through `t()` (`utils/i18n.ts`), a thin wrapper over the typed `i18n.t`: an unknown key is a compile error.
-2. **Firefox id and versions**: `gecko.id = you-have-been-stopped@extension`, `strict_min_version` 140 (desktop) and 142 (Android), the first versions supporting `data_collection_permissions`.
-3. **New message `restartStats`**: the statistics page asks the background to restart stats, so the background stays the only writer of `usage` and `stats`.
-4. **Popup → settings deep link**: `options.html#new?site=<host>` opens the new-group form pre-filled.
-5. **Site patterns, small deviations from LeechBlock**: lines left empty after cleanup (`+` alone, `https://`) and `+FILE` / `++x` are invalid (LeechBlock would match every site); non-ASCII encoded per character (LeechBlock throws on emoji); all trailing slashes stripped; `noSites` warning also when the list only has `+exceptions`; "N lines are ignored" split into singular / plural messages.
-6. **Popup / stats details**: "not today" shown instead of a time on inactive days (popup and stats); host shown and added without leading `www.`; with no group yet, an untracked page only shows its host and a sentence points to the Settings button (no creation button in the popup, review 3); the missing-access banner in the popup opens the onboarding page; stats averages = total / calendar days since start (min 1), per week = total / max(1, days / 7).
-7. **Options details**: the edit form replaces the whole page (General and Data hidden while editing); list shows "Off", "Not active today", "+m:ss extra" or "m:ss left"; import rejects the whole file on any wrong type, regenerates missing / duplicate ids, rejects newer versions; bypass durations from 1 s to 24 h, the last one cannot be removed.
-8. **Content script details**: styles injected inline in the shadow roots (`cssInjectionMode: 'manual'`) to avoid a content flash and keep the CSS out of web-accessible resources; chips on the blocking screen only for expired groups; after a bypass click, the "+30 s granted" confirmation stays 800 ms before the page unblocks. Known limits: media inside iframes or detached (`new Audio()`) is not paused; elements in the browser top layer (site modal dialogs, popovers) can appear above the overlay.
-9. **Tracking engine details**: a 5 s interval is credited to the groups the tab was on at its start (SPA navigation); a blocked page credits no group at all, even a non-expired group of a multi-group page ("time on a blocked page does not count"); after a reset only time inside the new period counts; groups on an inactive day do not drive the timer; stats entries are created when the group is created ("Since" = creation); `bypassSeconds` = extra time actually consumed; host-access check on Firefox only (Chrome always grants it).
-10. Template leftovers removed (`HelloWorld.vue`, `vue.svg`, `wxt.svg`); package renamed `you-have-been-stopped`.
+i18n (`@wxt-dev/i18n`, typed keys), Firefox id and minimum versions (140 / 142 Android), popup → settings deep link, site pattern deviations from LeechBlock, popup details ("not today", host without `www.`, current page card with the host only, no creation button), options details, tracking engine details, host access only requested from the onboarding page. Content script limits accepted (no way around them).
+
+## Next features
+
+- [ ] **Block mode "separate page"** (as LeechBlock): a third block mode that redirects the tab to an extension page (`blocked.html?url=...`) instead of the overlay or grayscale. Feasible, medium size:
+  - new `blockMode: 'page'` (types, validation, import / export, third option in the group form);
+  - background redirects with `tabs.update` (no web-accessible resource), on expiry and on navigation to a blocked site; the blocked page reuses the overlay content (Mike, time, bypass, close tab, settings);
+  - after a bypass or a period reset, back to the original URL (`tabs.update`), history handled so Back does not loop;
+  - trade-off: the page state is lost (scroll, forms, video position), unlike the overlay;
+  - E2E tests and specs (features 03, technical 04 / 05).
 
 ## Your answers (applied)
 
 1. **DST and periods**: keep the simple LeechBlock behaviour (offset at the current time). Documented in the spec.
 2. **Settings group list**: time left. Feature spec updated. (Review 3: time left removed from the settings list, kept in the popup.)
 3. **Prefix matching**: a pattern without path now matches the whole host name (`example.com` no longer matches `example.community.org`); patterns with a path stay prefixes (`youtube.com/shorts` covers `/shorts/abc`). Tested, spec updated.
+4. **Chrome site access**: restricted access ("on click", "on specific sites") is now detected on Chrome too (same banner, same onboarding); `host_permissions: <all_urls>` declared on every browser so it can be requested again. E2E tested through `chrome://extensions`.
 
 ## Known limitations (documented in the specs)
 
 - Chrome does not re-inject content scripts after an extension update: open tabs are neither tracked nor blocked until reloaded.
 - Media in iframes or detached (`new Audio()`) is not paused; site elements in the browser top layer (modal dialogs, popovers) can show above the overlay.
-
-## Questions for you
-
-(none open)

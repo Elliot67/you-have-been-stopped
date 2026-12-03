@@ -5,6 +5,8 @@ import { displayGroupName, formatResetsAt } from '../../utils/display';
 import { formatDuration, formatTimer } from '../../utils/format';
 import { t } from '../../utils/i18n';
 import AppIcon from '../../components/AppIcon.vue';
+// Inlined as a data URL: no web-accessible resource for sites to probe.
+import mikeStop from '../../assets/media/mike/mike-stop.avif?inline';
 import { pageState } from './store';
 
 const props = defineProps<{
@@ -14,6 +16,8 @@ const props = defineProps<{
 }>();
 
 const root = ref<HTMLElement | null>(null);
+/** Hidden if the page refuses to load it (e.g. a Content Security Policy without `data:` images). */
+const mikeFailed = ref(false);
 const state = computed(() => pageState.value);
 const groups = computed(() => (state.value ? blockingGroups(state.value).map(displayGroupName) : []));
 const host = computed(() => (state.value ? location.hostname.replace(/^www\./, '') : ''));
@@ -109,22 +113,37 @@ onBeforeUnmount(() => {
     @keydown="onKeydown"
   >
     <div class="card">
-      <p class="meta">
-        <span v-for="(name, index) in groups" :key="index" class="chip">{{ name }}</span>
-        <span class="host">{{ host }}</span>
-      </p>
+      <!-- Status on the left, Mike stopping you on the right (grid areas in overlay.css). -->
+      <div class="head" :class="{ 'head--alone': mikeFailed }">
+        <p class="meta">
+          <span v-for="(name, index) in groups" :key="index" class="chip">{{ name }}</span>
+          <span class="host">{{ host }}</span>
+        </p>
 
-      <h1 id="yhbs-title" class="title">
-        <span class="title__mark">{{ t('content_timesUp') }}</span>
-      </h1>
+        <h1 id="yhbs-title" class="title">
+          <span class="title__mark">{{ t('content_timesUp') }}</span>
+        </h1>
 
-      <p id="yhbs-usage" class="usage">
-        <template v-for="(part, index) in usage" :key="index">
-          <span v-if="part.value" class="time">{{ part.text }}</span>
-          <template v-else>{{ part.text }}</template>
-        </template>
-      </p>
-      <p id="yhbs-resets" class="resets">{{ resetsAt }}</p>
+        <p id="yhbs-usage" class="usage">
+          <template v-for="(part, index) in usage" :key="index">
+            <span v-if="part.value" class="time">{{ part.text }}</span>
+            <template v-else>{{ part.text }}</template>
+          </template>
+        </p>
+        <p id="yhbs-resets" class="resets">{{ resetsAt }}</p>
+
+        <img
+          v-if="!mikeFailed"
+          class="mike"
+          :src="mikeStop"
+          alt=""
+          aria-hidden="true"
+          width="1024"
+          height="1024"
+          draggable="false"
+          @error="mikeFailed = true"
+        />
+      </div>
 
       <section v-if="durations.length > 0" class="bypass" aria-labelledby="yhbs-bypass-text">
         <p id="yhbs-bypass-text" class="bypass__text">{{ bypassText }}</p>

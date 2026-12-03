@@ -28,6 +28,8 @@ resetsTomorrowAt: 'Réinitialisation demain à $1'
 resetsOnAt: 'Réinitialisation $1 à $2'
 common_areYouSure: 'Vous êtes sûr ?'
 common_cancel: 'Annuler'
+common_missingAccess: 'L’accès aux sites web manque : rien n’est suivi ni bloqué.'
+common_grantAccess: 'Autoriser l’accès'
 
 # validation
 validation_noSites: 'Ce groupe n’a aucun site'
@@ -67,14 +69,10 @@ popup_groups: 'Groupes'
 popup_off: 'désactivé'
 popup_notToday: 'pas aujourd’hui'
 popup_empty: 'Aucun groupe configuré. Ouvrez les paramètres pour en créer un.'
-popup_missingAccess: 'L’accès aux sites web manque : rien n’est suivi ni bloqué.'
-popup_grantAccess: 'Autoriser l’accès'
 popup_settings: 'Paramètres'
 
 # options
 options_pageTitle: 'Paramètres'
-options_accessMissing: 'L’extension ne peut pas voir les sites que vous visitez, elle ne peut donc ni les suivre ni les bloquer. Elle a besoin d’accéder à tous les sites, car n’importe quel site peut être ajouté à un groupe. Rien ne quitte votre appareil.'
-options_grantAccess: 'Autoriser l’accès'
 options_groups: 'Groupes'
 options_newGroup: 'Nouveau groupe'
 options_emptyState: 'Aucun groupe pour l’instant. Un groupe est une liste de sites qui partagent un même temps autorisé.'

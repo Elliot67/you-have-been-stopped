@@ -28,6 +28,8 @@ resetsTomorrowAt: 'Resets tomorrow at $1'
 resetsOnAt: 'Resets on $1 at $2'
 common_areYouSure: 'Are you sure?'
 common_cancel: 'Cancel'
+common_missingAccess: 'Access to websites is missing: nothing is tracked or blocked.'
+common_grantAccess: 'Grant access'
 
 # validation
 validation_noSites: 'This group has no sites'
@@ -67,14 +69,10 @@ popup_groups: 'Groups'
 popup_off: 'off'
 popup_notToday: 'not today'
 popup_empty: 'No group set up yet. Open the settings to create one.'
-popup_missingAccess: 'Access to websites is missing: nothing is tracked or blocked.'
-popup_grantAccess: 'Grant access'
 popup_settings: 'Settings'
 
 # options
 options_pageTitle: 'Settings'
-options_accessMissing: 'The extension cannot see the websites you visit, so it cannot track or block them. It needs access to all sites because any site can be added to a group. Nothing leaves your device.'
-options_grantAccess: 'Grant access'
 options_groups: 'Groups'
 options_newGroup: 'New group'
 options_emptyState: 'No group yet. A group is a list of websites sharing one time budget.'

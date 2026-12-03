@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { onMounted, onScopeDispose, ref } from 'vue';
 import { browser } from 'wxt/browser';
+import MikeIllustration from '@/components/MikeIllustration.vue';
 import { t } from '@/utils/i18n';
 import { missingHostAccessItem } from '@/utils/storage';
 
@@ -46,8 +47,9 @@ function grantAccess() {
   );
 }
 
-async function openSettings() {
-  await browser.runtime.openOptionsPage();
+/** Replaces this tab with the settings (no extra tab left behind). */
+function openSettings() {
+  window.location.assign(browser.runtime.getURL('/options.html'));
 }
 
 async function closeTab() {
@@ -59,30 +61,36 @@ async function closeTab() {
 
 <template>
   <main class="page">
-    <section class="card card--roomy onboarding" aria-live="polite">
-      <template v-if="!granted">
-        <h1>
-          {{ t('onboarding_title') }}
-        </h1>
-        <p>{{ t('onboarding_why') }}</p>
-        <p class="text-muted">{{ t('onboarding_privacy') }}</p>
-        <p v-if="denied" class="text-small" role="status">{{ t('onboarding_denied') }}</p>
-        <div class="onboarding__actions">
-          <button type="button" class="btn btn--primary" data-testid="onboarding-grant" @click="grantAccess">
-            {{ t('onboarding_grant') }}
-          </button>
-        </div>
-      </template>
-      <template v-else>
-        <h1>
-          {{ t('onboarding_successTitle') }}
-        </h1>
-        <p data-testid="onboarding-success">{{ t('onboarding_successBody') }}</p>
-        <div class="onboarding__actions">
-          <button type="button" class="btn" @click="openSettings">{{ t('onboarding_openSettings') }}</button>
-          <button type="button" class="btn btn--ghost" @click="closeTab">{{ t('onboarding_closeTab') }}</button>
-        </div>
-      </template>
+    <section class="card card--roomy onboarding">
+      <div class="onboarding__content" aria-live="polite">
+        <template v-if="!granted">
+          <h1>
+            {{ t('onboarding_title') }}
+          </h1>
+          <p>{{ t('onboarding_why') }}</p>
+          <p class="text-muted">{{ t('onboarding_privacy') }}</p>
+          <p v-if="denied" class="text-small" role="status">{{ t('onboarding_denied') }}</p>
+          <div class="onboarding__actions">
+            <button type="button" class="btn btn--primary" data-testid="onboarding-grant" @click="grantAccess">
+              {{ t('onboarding_grant') }}
+            </button>
+          </div>
+        </template>
+        <template v-else>
+          <h1>
+            {{ t('onboarding_successTitle') }}
+          </h1>
+          <p data-testid="onboarding-success">{{ t('onboarding_successBody') }}</p>
+          <div class="onboarding__actions">
+            <button type="button" class="btn" data-testid="onboarding-open-settings" @click="openSettings">
+              {{ t('onboarding_openSettings') }}
+            </button>
+            <button type="button" class="btn btn--ghost" @click="closeTab">{{ t('onboarding_closeTab') }}</button>
+          </div>
+        </template>
+      </div>
+      <!-- Mike explains while access is missing, then sleeps once everything is set up. -->
+      <MikeIllustration class="onboarding__mike" :pose="granted ? 'sleep' : 'notice'" />
     </section>
   </main>
 </template>
@@ -98,12 +106,20 @@ async function closeTab() {
     max(var(--space-5), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
 }
 
+/* Content on the left, Mike with his idea on the right (40 %). Stacked on narrow screens, Mike first. */
 .onboarding {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 720px;
+}
+
+.onboarding__content {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  width: 100%;
-  max-width: 480px;
 }
 
 .onboarding__actions {
@@ -112,5 +128,17 @@ async function closeTab() {
   align-items: center;
   gap: var(--space-3);
   margin-top: var(--space-2);
+}
+
+@media (max-width: 560px) {
+  .onboarding {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .onboarding .onboarding__mike {
+    order: -1;
+    width: 160px;
+  }
 }
 </style>

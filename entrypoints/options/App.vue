@@ -5,6 +5,8 @@ import { useGroups, useMissingHostAccess, useSettings } from '@/composables/stor
 import { t } from '@/utils/i18n';
 import { groupsItem, getSettings, settingsItem } from '@/utils/storage';
 import { DEFAULT_SETTINGS, createGroup, type Group, type Settings } from '@/utils/types';
+import AccessBanner from '@/components/AccessBanner.vue';
+import MikeIllustration from '@/components/MikeIllustration.vue';
 import WavySeparator from '@/components/WavySeparator.vue';
 import DataSection from './DataSection.vue';
 import GeneralSettings from './GeneralSettings.vue';
@@ -116,27 +118,15 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', handleHash));
 
 // --- Firefox host access ---
 
-const accessGranted = ref(false);
-const showAccessBanner = computed(() => missingHostAccess.value && !accessGranted.value);
-
-async function grantAccess() {
-  try {
-    accessGranted.value = await browser.permissions.request({ origins: ['<all_urls>'] });
-  } catch {
-    accessGranted.value = false;
-  }
+/** Access is only ever requested from the onboarding page: this tab goes there. */
+function openOnboarding() {
+  window.location.assign(browser.runtime.getURL('/onboarding.html'));
 }
 </script>
 
 <template>
   <main class="page">
-    <div v-if="showAccessBanner" class="banner" role="status">
-      <span class="page__banner-mark" aria-hidden="true">!</span>
-      <p class="page__banner-text">{{ t('options_accessMissing') }}</p>
-      <button type="button" class="btn btn--secondary btn--small" @click="grantAccess">
-        {{ t('options_grantAccess') }}
-      </button>
-    </div>
+    <AccessBanner v-if="missingHostAccess" @open="openOnboarding" />
 
     <GroupForm
       v-if="editing"
@@ -150,6 +140,14 @@ async function grantAccess() {
     />
 
     <template v-else-if="loaded">
+      <section class="intro" data-testid="options-intro">
+        <div class="intro__text">
+          <p class="intro__name">{{ t('extName') }}</p>
+          <p class="intro__description">{{ t('extDescription') }}</p>
+        </div>
+        <MikeIllustration pose="watch" />
+      </section>
+
       <header class="page__header">
         <h1 id="options-title" tabindex="-1">
           {{ t('options_pageTitle') }}
@@ -190,11 +188,53 @@ async function grantAccess() {
   outline: none;
 }
 
-.page__banner-mark {
-  font-weight: 800;
+/* Intro: extension name and what it does on the left, Mike checking his watch on the right (40 %). */
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--space-6);
 }
 
-.page__banner-text {
-  flex: 1 1 240px;
+.intro__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.intro__name {
+  font-size: 44px;
+  line-height: 48px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.intro__description {
+  color: var(--color-ink-soft);
+  font-size: 17px;
+  line-height: 26px;
+}
+
+/* Mobile: one column, Mike above the name. */
+@media (max-width: 560px) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .intro .mike {
+    order: -1;
+    width: 200px;
+  }
+
+  .intro__name {
+    font-size: 28px;
+    line-height: 32px;
+  }
+
+  .intro__description {
+    font-size: 15px;
+    line-height: 22px;
+  }
 }
 </style>

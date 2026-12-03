@@ -118,3 +118,58 @@ test('no bypass durations: the blocking screen offers no extra time', async ({ b
   await expect(page.getByTestId('yhbs-overlay')).toBeVisible();
   await expect(page.locator('yhbs-overlay .bypass')).toHaveCount(0);
 });
+
+test('Mike shows on the blocking screen, never as a broken image on a strict CSP site', async ({
+  background,
+  context,
+  page,
+}) => {
+  const group = makeGroup({ budgetMinutes: 1, sites: 'reddit.com\nstrict.example' });
+  await seed(background, { groups: [group], usage: { [group.id]: makeUsage(group, 60) } });
+
+  await page.goto('https://www.reddit.com/');
+  const mike = page.getByTestId('yhbs-overlay').locator('img.mike');
+  await expect(mike).toBeVisible();
+  await expect.poll(() => mike.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+
+  await context.route('https://strict.example/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'text/html; charset=utf-8',
+      headers: { 'content-security-policy': "img-src 'self'" },
+      body: '<!doctype html><title>Strict</title><p>Strict site</p>',
+    }),
+  );
+  await page.goto('https://strict.example/');
+  await expect(page.getByTestId('yhbs-overlay')).toBeVisible();
+  const strictMike = page.getByTestId('yhbs-overlay').locator('img.mike');
+  // Either the browser lets the extension image through, or it is removed: never a broken image.
+  await expect
+    .poll(async () =>
+      (await strictMike.count()) === 0
+        ? 'dropped'
+        : await strictMike.evaluate((img: HTMLImageElement) =>
+            img.complete ? (img.naturalWidth > 0 ? 'loaded' : 'broken') : 'loading',
+          ),
+    )
+    .toMatch(/^(dropped|loaded)$/);
+});
+
+test('the blocking screen scrolls when it is taller than the screen, the page does not', async ({
+  background,
+  page,
+}) => {
+  const group = makeGroup({ budgetMinutes: 1 });
+  await seed(background, { groups: [group], usage: { [group.id]: makeUsage(group, 60) } });
+  await page.setViewportSize({ width: 375, height: 420 });
+  await page.goto('https://www.reddit.com/');
+  const overlay = page.getByTestId('yhbs-overlay');
+  await expect(overlay).toBeVisible();
+  expect(await overlay.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+
+  await page.mouse.move(180, 200);
+  await page.mouse.wheel(0, 400);
+  await expect.poll(() => overlay.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await expect(page.getByTestId('yhbs-close-tab')).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});

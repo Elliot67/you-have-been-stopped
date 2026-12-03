@@ -61,7 +61,9 @@
   position: relative;
   overflow: hidden;
   width: 100%;
-  max-width: 440px;
+  max-width: 540px;
+  /* Never shrunk to the viewport height (its overflow is hidden): taller than the screen, the overlay scrolls. */
+  flex: none;
   margin: auto;
   padding: var(--space-5);
   background: var(--color-surface);
@@ -73,6 +75,48 @@
 p,
 h1 {
   margin: 0;
+}
+
+/* Status on the left, Mike (decorative) stopping the visitor on the right. */
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  grid-template-areas:
+    'meta mike'
+    'title mike'
+    'usage mike'
+    'resets mike';
+  column-gap: var(--space-4);
+}
+
+.head--alone {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'meta' 'title' 'usage' 'resets';
+}
+
+.head .meta {
+  grid-area: meta;
+}
+
+.head .title {
+  grid-area: title;
+}
+
+.head .usage {
+  grid-area: usage;
+}
+
+.head .resets {
+  grid-area: resets;
+}
+
+.mike {
+  grid-area: mike;
+  align-self: center;
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
 }
 
 .meta {
@@ -286,6 +330,24 @@ h1 {
 @media (pointer: coarse) {
   .btn {
     height: 44px;
+  }
+}
+
+/* Phones (up to large ones, 430 px and more): one column, chips, Mike, then the title and the usage lines. */
+@media (max-width: 560px) {
+  .head,
+  .head--alone {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'meta' 'mike' 'title' 'usage' 'resets';
+  }
+
+  .mike {
+    width: 160px;
+    margin-top: var(--space-4);
+  }
+
+  .head .title {
+    margin-top: var(--space-4);
   }
 }
 

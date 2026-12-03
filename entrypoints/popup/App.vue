@@ -2,6 +2,7 @@
 import { computed, onMounted, onScopeDispose, ref, watch } from 'vue';
 import WavySeparator from '@/components/WavySeparator.vue';
 import { browser } from 'wxt/browser';
+import AccessBanner from '@/components/AccessBanner.vue';
 import AppIcon from '@/components/AppIcon.vue';
 import ProgressBar from '@/components/ProgressBar.vue';
 import WarningIndicator from '@/components/WarningIndicator.vue';
@@ -128,11 +129,7 @@ function openOnboarding() {
       <WavySeparator />
     </header>
 
-    <div v-if="missingHostAccess" class="banner" role="alert">
-      <WarningIndicator />
-      <p class="banner__text text-small">{{ t('popup_missingAccess') }}</p>
-      <button type="button" class="btn btn--small" @click="openOnboarding">{{ t('popup_grantAccess') }}</button>
-    </div>
+    <AccessBanner v-if="missingHostAccess" @open="openOnboarding" />
 
     <section
       v-if="host && stateLoaded"
@@ -140,12 +137,8 @@ function openOnboarding() {
       data-testid="popup-current"
       :aria-label="t('popup_currentPage')"
     >
-      <div class="current__head">
-        <span class="current__host">{{ host }}</span>
-        <span v-if="tracked && pageState" class="current__chips">
-          <span v-for="g in pageState.groups" :key="g.id" class="chip">{{ displayGroupName(g) }}</span>
-        </span>
-      </div>
+      <!-- Host only: the groups of the page are already listed below. -->
+      <span class="current__host">{{ host }}</span>
 
       <template v-if="tracked && pageState">
         <div class="current__line">
@@ -257,8 +250,7 @@ function openOnboarding() {
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-4) var(--space-4) 0;
-  /* No radius on the page itself: Chrome popups are square. Inner elements keep theirs. */
-  border: var(--border);
+  /* No border nor radius on the page itself: the browser draws the panel (square on Chrome, rounded on Firefox). */
   background: var(--color-bg);
 }
 
@@ -268,7 +260,6 @@ function openOnboarding() {
     width: auto;
     min-height: 100vh;
     min-height: 100dvh;
-    border: none;
     padding: max(var(--space-4), env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right)) 0
       max(var(--space-4), env(safe-area-inset-left));
   }
@@ -297,23 +288,9 @@ function openOnboarding() {
   gap: var(--space-2);
 }
 
-.current__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
 .current__host {
   font-weight: 700;
   overflow-wrap: anywhere;
-}
-
-.current__chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-1);
 }
 
 .current__line {

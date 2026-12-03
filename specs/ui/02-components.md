@@ -53,7 +53,7 @@ Shared Vue components in `components/` (extension pages) and reused styles in th
 ## Warning indicator and banner
 
 - Indicator: 16 px orange (`--color-warning`) circle (`--radius-round`) with a bold `!` in `--color-on-warning`, `--border`. Inline right after a group name (settings list, popup) or a field label (group form); next to a group name, its accessible name and tooltip list the warnings.
-- Banner (`.banner`): `--color-warning-soft` background, `--color-ink` text (600), `--border`, `--radius-md`, `--shadow-sm`; the warning indicator at the start, then the text and an optional secondary button. Used for the popup missing access banner, the import error and the group form summary. Text never sits on plain orange.
+- Banner (`.banner`): `--color-warning-soft` background, `--color-ink` text (600), `--border`, `--radius-md`, `--shadow-sm`; the warning indicator at the start, then the text and an optional secondary button. Used for the missing access banner (`AccessBanner.vue`, popup and settings), the import error and the group form summary. Text never sits on plain orange.
 
 ## Inline confirmation
 
@@ -62,6 +62,22 @@ Shared Vue components in `components/` (extension pages) and reused styles in th
 ## Empty state
 
 - Dashed-border card (`--color-ink-muted`), one sentence and one primary button ("Create your first group").
+
+## Mike (mascot)
+
+- Mike, a bald police officer with round sunglasses, drawn as a square yellow tile with a hand-drawn ink frame. AVIF 1024 × 1024 with transparent margins, in `assets/media/mike/`. Always on the right of the content it goes with (text on the left).
+
+| Pose     | File               | Meaning               | Where                                                                                                 |
+| -------- | ------------------ | --------------------- | ----------------------------------------------------------------------------------------------------- |
+| `watch`  | `mike-watch.avif`  | Keeps an eye          | Settings intro (40 % of the width; above the name under 560 px)                                       |
+| `stop`   | `mike-stop.avif`   | Stops you             | Blocking screen, right of the status (160 px); between the chips and the title under 560 px           |
+| `notice` | `mike-notice.avif` | Has an idea, explains | Onboarding while access is missing, right of the text (40 % of the card); above the text under 560 px |
+| `sleep`  | `mike-sleep.avif`  | Everything is fine    | Onboarding once access is granted, same place                                                         |
+
+- No Mike in the popup.
+- Decorative: empty `alt`, `aria-hidden`, not draggable. Same images in light and dark (the yellow tile reads on both).
+- Extension pages use `MikeIllustration.vue` (`pose`, optional `size` in px, fluid width without it). The blocking screen inlines its image (see [technical 05](../technical/05-content-script.md)).
+- The extension icon and favicon are a fifth image, Mike's head in a yellow disc with a thick black outline, transparent corners: `public/icon/<size>.png`, resized from a 1024 × 1024 PNG master that is not kept in the repository (see [technical 07](../technical/07-platforms-permissions.md)).
 
 ## Icons
 

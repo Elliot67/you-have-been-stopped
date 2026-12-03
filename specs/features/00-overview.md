@@ -53,3 +53,4 @@ It is meant to be a **much simpler alternative** to LeechBlock NG: few options, 
 | Expired      | Usage has reached the budget and no bypass is running                  |
 | Bypass       | Extra time granted by the user from the blocking screen                |
 | Tracked page | Page whose address belongs to at least one enabled group               |
+| Mike         | The mascot, a police officer who stops you (logo and illustrations)    |

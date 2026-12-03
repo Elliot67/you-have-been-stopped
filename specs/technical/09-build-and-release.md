@@ -29,8 +29,16 @@
 
 1. Bump `version` in `package.json` (WXT copies it to the manifest).
 2. `npm run compile && npm run format:check && npm run test && npm run test:e2e`.
-3. Firefox manual checklist ([08](./08-testing.md)).
+3. Firefox (and Chrome site access) manual checks ([08](./08-testing.md)).
 4. `npm run zip` and `npm run zip:firefox`.
-5. Upload manually to the Chrome Web Store and addons.mozilla.org (AMO also receives the sources zip). Privacy declaration: no data collected.
+5. Upload manually to the Chrome Web Store and addons.mozilla.org (AMO also receives the sources zip). Privacy declaration: no data collected. Store images live in `store/` (PNG or JPEG):
+
+| Image            | Size                                  | Store                  | Status                |
+| ---------------- | ------------------------------------- | ---------------------- | --------------------- |
+| Store icon       | 128 × 128 (96 px logo, 16 px padding) | Chrome                 | `chrome-icon-128.png` |
+| Screenshots      | 1280 × 800, 1 to 5                    | Chrome and AMO (16:10) | To do                 |
+| Small promo tile | 440 × 280                             | Chrome (required)      | To do                 |
+| Marquee          | 1400 × 560                            | Chrome (optional)      | Optional              |
+| Icon             | From the manifest                     | AMO                    | Nothing to upload     |
 
 Publishing is not automated.

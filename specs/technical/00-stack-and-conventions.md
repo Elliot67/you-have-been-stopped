@@ -43,7 +43,7 @@ entrypoints/
   content/*.vue              # overlay, timer
   popup/                     # index.html, main.ts, App.vue
   options/                   # settings page
-  onboarding/                # Firefox "grant access" page
+  onboarding/                # "grant access" page
 components/                  # Vue components shared by extension pages
 utils/                       # pure, unit-tested logic
   patterns.ts                # pattern compilation and matching
@@ -55,6 +55,9 @@ utils/                       # pure, unit-tested logic
   storage.ts                 # storage items, migrations
   types.ts                   # Group, Settings, GroupUsage, PageState
 assets/styles/               # design tokens and base CSS, see ui/
+assets/media/mike/           # Mike illustrations (AVIF), see ui/02-components.md
+public/icon/                 # extension icons and favicon (PNG, 16 to 128 px)
+store/                       # store listing images (PNG), not shipped in the extension
 locales/                     # en.yml, fr.yml (flat keys prefixed by area)
 tests/e2e/                   # Playwright specs, fixtures, static test pages
 ```

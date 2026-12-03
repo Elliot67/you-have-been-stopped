@@ -9,7 +9,8 @@
 
 - `name`: "You Have Been Stopped", localized description.
 - `permissions`: `storage`, `tabs`.
-- Host access: `<all_urls>` through the content script `matches` (and `host_permissions` on Firefox so it can be requested).
+- Icons: `icons` 16, 32, 48, 96, 128 (auto-detected by WXT from `public/icon/<size>.png`) and `action.default_icon` 16, 32 declared explicitly (toolbar). All are Mike's head, resized from a 1024 × 1024 PNG master (not kept in the repository). Extension pages use `icon/32.png` and `icon/16.png` as favicon (`<link rel="icon">` in each `index.html`).
+- Host access: `<all_urls>` through the content script `matches` and `host_permissions` (all browsers, so it can be requested again once withheld).
 - `incognito`: `spanning` (default).
 - Firefox `browser_specific_settings`:
   - `gecko.id`: fixed id (to define)
@@ -22,12 +23,11 @@
 
 Per-site optional permissions + dynamic content scripts were considered and rejected: LeechBlock wildcards cannot all be expressed as match patterns, every site addition would trigger a permission prompt, and group patterns and granted origins would need to stay in sync.
 
-## Firefox host permission
+## Host permission (Firefox, Chrome site access)
 
-- Firefox MV3 host permissions can be withheld or revoked by the user.
-- Background checks `browser.permissions.contains({ origins: ['<all_urls>'] })` on `runtime.onInstalled`, on startup and on `permissions.onRemoved`.
-- Missing → open `onboarding.html` (button calls `permissions.request`, needs a user gesture) and store a flag so popup/options show a warning banner.
-- On Chrome the check always passes.
+- Firefox MV3 host permissions can be withheld or revoked by the user. On Chrome they are granted at install, but the user can restrict the extension's site access in `chrome://extensions` ("On click", "On specific sites"): `permissions.contains` then returns false and `permissions.onRemoved` fires.
+- Background checks `browser.permissions.contains({ origins: ['<all_urls>'] })` on `runtime.onInstalled`, on startup and on `permissions.onRemoved` / `onAdded`, on every browser.
+- Missing → open `onboarding.html` (button calls `permissions.request`, needs a user gesture) and store a flag so popup/options show a warning banner (`AccessBanner.vue`). The banner never requests the permission: the popup opens the onboarding in a new tab, the settings navigate their tab to it. `permissions.request` is only called from the onboarding page.
 
 ## API differences to guard
 

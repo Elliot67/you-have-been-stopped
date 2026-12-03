@@ -10,9 +10,12 @@ export default defineConfig({
     description: '__MSG_extDescription__',
     default_locale: 'en',
     permissions: ['storage', 'tabs'],
+    // Also requestable again from the onboarding page when the user withheld it (Firefox, Chrome site access).
+    host_permissions: ['<all_urls>'],
+    // Toolbar icon declared explicitly: Firefox does not always fall back to `icons` (auto-detected from public/icon/).
+    action: { default_icon: { 16: 'icon/16.png', 32: 'icon/32.png' } },
     ...(browser === 'firefox'
       ? {
-          host_permissions: ['<all_urls>'],
           browser_specific_settings: {
             gecko: {
               id: 'you-have-been-stopped@extension',

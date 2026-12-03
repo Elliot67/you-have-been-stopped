@@ -29,9 +29,13 @@ Two levels only: **unit** and **end-to-end**. No component tests.
   - Expiry shows the overlay on all tabs of the group; clicks, scroll and keys are blocked; a playing video is paused.
   - Already expired site is blocked on load, without content flash.
   - Bypass: buttons disabled 5 s, +30 s unblocks all tabs, overlay returns once consumed.
+  - Mike shows on the blocking screen and is never a broken image, even on a site with a strict CSP.
+  - On a short screen the blocking screen scrolls, the page does not.
   - Grayscale mode applied on expiry, page still usable, timer shows `0:00`.
   - SPA navigation into and out of a tracked path.
   - Settings: create, edit (with warnings), delete a group; popup "Add to group".
+  - Missing access (flag forced in storage): the settings show the access banner, whose button leads to the onboarding page; once access is granted, its "Open settings" button replaces the tab with the settings.
+  - Chrome site access set to "On click" in `chrome://extensions`: the settings show the access banner; back to "On all sites": it goes away.
   - Period reset unblocks (seeded `periodStart` in the past).
 
 ## Firefox desktop and Firefox Android
@@ -48,6 +52,9 @@ Manual checklist before each release, run with `wxt -b firefox` and `web-ext run
 | Timer visible and collapsible                         | ☐       | ☐               |
 | Popup / settings usable                               | ☐       | ☐ (portrait)    |
 | Host permission onboarding                            | ☐       | ☐               |
+| Mike on the blocking screen of a strict CSP site      | ☐       | ☐               |
 | Popup shows the current page and "Add to group"       | ☐       | ☐               |
 | Export downloads a file, import accepts it            | ☐       | ☐               |
 | Background suspended then resumed keeps correct usage | ☐       | ☐               |
+
+Chrome manual check: site access set to "On click" in `chrome://extensions`, then "Grant access" on the onboarding page restores access to all sites (native prompt, not reachable from Playwright).

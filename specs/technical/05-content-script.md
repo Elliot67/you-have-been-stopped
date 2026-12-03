@@ -21,6 +21,7 @@ Mounted when `expired && blockMode === 'overlay'`, as early as `document.documen
 - Scroll lock: save inline `overflow` of `html` and `body`, set `hidden`, restore on unmount.
 - Media: on mount pause every `HTMLMediaElement`, including inside open shadow roots; while mounted, a capture-phase `play` listener on `document` pauses any media that starts, and a sweep every second catches players inside shadow roots (`play` does not cross them).
 - Fullscreen: `document.exitFullscreen()` if `document.fullscreenElement`.
+- Mike: `mike-stop.avif` imported `?inline` (data URL in the content script, about 32 KB), so no web-accessible resource is exposed to sites. Chrome loads it even under a strict page CSP (`img-src 'self'`); if a browser refuses it, the `error` event removes the image (never a broken image).
 - Resilience: `MutationObserver` on `document.documentElement` re-appends the host if removed. Not meant to resist DevTools.
 - Bypass wait: 5 s countdown driven by `setInterval`, paused while `document.hidden`, reset each time the overlay is mounted.
 - Button → `grantBypass` with `expiredGroupIds`. On success the overlay is removed as soon as the background answers (no confirmation delay).

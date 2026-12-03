@@ -68,6 +68,7 @@ test('all screens', async ({ background, context, page, extensionId }) => {
   await shoot(page, 'options-form-warnings-mobile', 320, 1700);
   await page.goto(`${base}/onboarding.html`);
   await shoot(page, 'onboarding', 1000, 600);
+  await shoot(page, 'onboarding-mobile', 375, 740);
 
   const site = await context.newPage();
   await site.goto('https://www.reddit.com/');

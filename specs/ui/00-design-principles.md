@@ -16,7 +16,7 @@ Flat, honest, structured interfaces with visible construction (thick outlines, h
 8. **Rounded, not pill-shaped.** Soft radius on controls and cards; chips, timer, progress bars and switches are rounded rectangles (6 px), only true circles (warning indicator, collapsed timer) are fully round. The wavy line under page titles and the square marker before section titles are the only decorations.
 9. **System fonts.** System sans-serif with strong weight contrast, monospace tabular digits for every time value. No web font.
 10. **Physical feedback.** Buttons move with their shadow: lift on hover, press down on click.
-11. **Minimal.** One primary (yellow) action per screen at most. No illustrations, no icons without purpose.
+11. **Minimal.** One primary (yellow) action per screen at most. No icons without purpose. The only illustrations are Mike, the mascot, one at a time and only where [02](./02-components.md) lists him.
 12. **Same language everywhere.** Popup, settings, blocking screen and timer share the same tokens and components.
 13. **Two themes.** Light and dark, following the system preference (`prefers-color-scheme`). No manual switch. Dark mode is not glaring: light grey outlines, dark grey shadows, slightly toned-down colors.
 14. **Accessible.** WCAG AA contrast for text, visible focus ring, hit areas >= 44 px on touch, `prefers-reduced-motion` respected.

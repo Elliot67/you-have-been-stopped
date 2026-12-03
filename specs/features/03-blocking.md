@@ -23,13 +23,14 @@ Two modes, chosen per group:
 - Pauses any playing video or audio and keeps it paused. Media does not resume by itself afterwards.
 - Leaves fullscreen if a video was fullscreen.
 - Shows:
+  - Mike, the mascot, holding up his hands to stop you
   - "Time's up"
   - Group name and site
   - Time used vs budget ("15 min of 15 min used")
   - When the budget comes back ("Resets at 12:00", "Resets tomorrow at 00:00")
   - The bypass section (see [04](./04-bypass.md))
   - "Close tab" and "Settings" actions
-- Usable with keyboard and screen readers, on desktop and on phones.
+- Usable with keyboard and screen readers, on desktop and on phones. When it is taller than the screen, the blocking screen itself scrolls (the page behind never does).
 
 ## Black and white mode
 
