@@ -57,7 +57,7 @@ utils/                       # pure, unit-tested logic
 assets/styles/               # design tokens and base CSS, see ui/
 assets/media/mike/           # Mike illustrations (AVIF), see ui/02-components.md
 public/icon/                 # extension icons and favicon (PNG, 16 to 128 px)
-store/                       # store listing images (PNG), not shipped in the extension
+store/                       # logo master (logo.png) and store listing images (PNG), not shipped
 locales/                     # en.yml, fr.yml (flat keys prefixed by area)
 tests/e2e/                   # Playwright specs, fixtures, static test pages
 ```

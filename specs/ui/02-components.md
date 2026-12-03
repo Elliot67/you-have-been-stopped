@@ -77,7 +77,7 @@ Shared Vue components in `components/` (extension pages) and reused styles in th
 - No Mike in the popup.
 - Decorative: empty `alt`, `aria-hidden`, not draggable. Same images in light and dark (the yellow tile reads on both).
 - Extension pages use `MikeIllustration.vue` (`pose`, optional `size` in px, fluid width without it). The blocking screen inlines its image (see [technical 05](../technical/05-content-script.md)).
-- The extension icon and favicon are a fifth image, Mike's head in a yellow disc with a thick black outline, transparent corners: `public/icon/<size>.png`, resized from a 1024 × 1024 PNG master that is not kept in the repository (see [technical 07](../technical/07-platforms-permissions.md)).
+- The extension icon and favicon are a fifth image, Mike's head in a yellow disc with a thick black outline, transparent corners: `public/icon/<size>.png`, resized from the 1024 × 1024 PNG master `store/logo.png` (also the README logo) (see [technical 07](../technical/07-platforms-permissions.md)).
 
 ## Icons
 

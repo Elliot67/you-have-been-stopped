@@ -111,7 +111,7 @@ Legend: `[ ]` todo, `[~]` in progress, `[x]` done.
 - [ ] Review the screenshots of every screen (`SCREENSHOTS_DIR=<dir> npx playwright test screenshots` after `npm run build`)
 - [x] Validate the "Decisions taken alone" and answer the questions
 - [x] Mike illustrations (`assets/media/mike/`, AVIF), always on the right of the content: watch in the settings intro (40 %, above on mobile), none in the popup, stop on the blocking screen (between chips and title on mobile), notice on onboarding, sleep once access is granted; specs updated
-- [x] Logo (Mike's head, 1024 px master not kept) → extension icons 16, 32, 48, 96, 128 px in `public/icon/`, toolbar icon, favicon of every page, Chrome store icon `store/chrome-icon-128.png`
+- [x] Logo (Mike's head, 1024 px master `store/logo.png`) → extension icons 16, 32, 48, 96, 128 px in `public/icon/`, toolbar icon, favicon of every page, Chrome store icon `store/chrome-icon-128.png`
 - [ ] Store images (PNG, in `store/`): screenshots 1280 x 800, small promo tile 440 x 280, optional marquee 1400 x 560
 - [ ] Firefox: check Mike on the blocking screen of a site with a strict CSP (`img-src 'self'`); hidden if refused
 - [ ] Chrome: restrict site access to "On click" in `chrome://extensions`, then "Grant access" on the onboarding page: Chrome should ask and restore access to all sites (native prompt, not testable in E2E)
