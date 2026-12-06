@@ -4,6 +4,7 @@ import {
   isTrackableUrl,
   preciseExpiryDelayMs,
   shouldApplyGrayscale,
+  shouldShowBlockedPage,
   shouldShowOverlay,
   shouldShowTimer,
 } from '../../utils/content-logic';
@@ -28,6 +29,8 @@ export default defineContentScript({
     if (!isTrackableUrl(location.href)) return;
 
     let fullscreen = false;
+    // The tab is on its way to the blocked page: asked once per page.
+    let blockedPageRequested = false;
     let regularTimer: number | undefined;
     let preciseTimer: number | undefined;
     let inFlight = false;
@@ -62,6 +65,10 @@ export default defineContentScript({
     function render() {
       if (ctx.isInvalid) return;
       const state = pageState.value;
+      if (shouldShowBlockedPage(state) && !blockedPageRequested) {
+        blockedPageRequested = true;
+        sendMessage('showBlockedPage', { url: location.href }).catch(() => (blockedPageRequested = false));
+      }
       const overlayShown = shouldShowOverlay(state);
       overlay.set(overlayShown);
       grayscale.set(shouldApplyGrayscale(state));

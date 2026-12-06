@@ -13,7 +13,7 @@ interface Group {
   budgetMinutes: number; // >= 0, total minutes (UI edits it as hours + minutes)
   periodSeconds: 1800 | 3600 | 7200 | 10800 | 14400 | 21600 | 28800 | 43200 | 86400 | 604800;
   activeDays: Weekdays;
-  blockMode: 'overlay' | 'grayscale';
+  blockMode: 'overlay' | 'grayscale' | 'page';
 }
 
 interface Settings {

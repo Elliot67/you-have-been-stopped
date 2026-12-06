@@ -173,3 +173,29 @@ test('the blocking screen scrolls when it is taller than the screen, the page do
   await expect(page.getByTestId('yhbs-close-tab')).toBeInViewport();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+test('separate page: the tab goes to the blocked page, a bypass brings it back', async ({ background, page }) => {
+  test.setTimeout(60_000);
+  const group = makeGroup({ budgetMinutes: 1, blockMode: 'page' });
+  await seed(background, {
+    groups: [group],
+    settings: { bypassDurationsSeconds: [6], showTimer: true, timerCorner: 'top-left', matchAllSubdomains: false },
+    usage: { [group.id]: makeUsage(group, 60) },
+  });
+  await page.goto('https://www.reddit.com/r/all?sort=new');
+  await page.bringToFront();
+
+  await expect(page).toHaveURL(/\/blocked\.html\?url=/, { timeout: 5000 });
+  await expect(page.getByTestId('blocked-page')).toContainText(await message(background, 'content_timesUp'));
+  await expect(page.getByTestId('blocked-page')).toContainText('reddit.com');
+
+  const button = page.getByTestId('blocked-bypass-6');
+  await expect(button).toBeDisabled();
+  await expect(button).toBeEnabled({ timeout: 7000 });
+  await button.click();
+
+  await expect(page).toHaveURL('https://www.reddit.com/r/all?sort=new', { timeout: 5000 });
+  await expect(page.getByTestId('yhbs-timer')).toHaveAttribute('data-state', 'bypass');
+  // Once the extra time is consumed, back to the blocked page.
+  await expect(page).toHaveURL(/\/blocked\.html\?url=/, { timeout: 15_000 });
+});

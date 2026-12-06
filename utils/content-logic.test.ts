@@ -8,6 +8,7 @@ import {
   msUntilNextTick,
   preciseExpiryDelayMs,
   shouldApplyGrayscale,
+  shouldShowBlockedPage,
   shouldShowOverlay,
   shouldShowTimer,
   splitMarked,
@@ -58,6 +59,14 @@ describe('what to show', () => {
     expect(shouldApplyGrayscale(expired({ blockMode: 'grayscale' }))).toBe(true);
     expect(shouldApplyGrayscale(expired())).toBe(false);
     expect(shouldApplyGrayscale(state({ blockMode: 'grayscale' }))).toBe(false);
+  });
+
+  it('goes to the blocked page only when expired in separate page mode', () => {
+    expect(shouldShowBlockedPage(expired({ blockMode: 'page' }))).toBe(true);
+    expect(shouldShowBlockedPage(expired())).toBe(false);
+    expect(shouldShowBlockedPage(state({ blockMode: 'page' }))).toBe(false);
+    expect(shouldShowBlockedPage(expired({ blockMode: 'page', tracked: false }))).toBe(false);
+    expect(shouldShowOverlay(expired({ blockMode: 'page' }))).toBe(false);
   });
 
   it('shows the timer on tracked pages, unless disabled, blocked by the overlay or fullscreen', () => {

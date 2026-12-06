@@ -1,5 +1,7 @@
 import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
+import { blockedPageUrl } from '@/utils/blocked-page';
+import { isTrackableUrl } from '@/utils/content-logic';
 import { onMessage } from '@/utils/messaging';
 import { groupsItem, settingsItem } from '@/utils/storage';
 import { createEngine } from './engine';
@@ -14,6 +16,14 @@ export default defineBackground(() => {
   onMessage('getState', ({ data, sender }) => engine.getState(data.url, sender.tab));
   onMessage('heartbeat', ({ data, sender }) => engine.heartbeat(data, sender.tab));
   onMessage('grantBypass', ({ data, sender }) => engine.grantBypass(data, sender.tab));
+  onMessage('peekState', ({ data }) => engine.getState(data.url, undefined));
+  // `tabs.update` from the background: the blocked page does not need to be a web accessible resource.
+  onMessage('showBlockedPage', async ({ data, sender }) => {
+    if (sender.tab?.id === undefined || !isTrackableUrl(data.url)) return;
+    await browser.tabs.update(sender.tab.id, {
+      url: blockedPageUrl(browser.runtime.getURL('/blocked.html'), data.url),
+    });
+  });
   onMessage('closeTab', async ({ sender }) => {
     if (sender.tab?.id !== undefined) await browser.tabs.remove(sender.tab.id);
   });

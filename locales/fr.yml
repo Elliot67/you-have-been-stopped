@@ -128,6 +128,8 @@ options_blockModeOverlay: 'Écran de blocage'
 options_blockModeGrayscale: 'Noir et blanc'
 options_blockModeOverlayHelp: 'La page est masquée par un écran de blocage.'
 options_blockModeGrayscaleHelp: 'La page reste utilisable, en noir et blanc.'
+options_blockModePage: 'Page séparée'
+options_blockModePageHelp: "L'onglet affiche une page séparée."
 options_save: 'Enregistrer'
 options_deleteGroup: 'Supprimer le groupe'
 options_delete: 'Supprimer'

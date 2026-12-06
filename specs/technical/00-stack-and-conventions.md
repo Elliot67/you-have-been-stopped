@@ -21,18 +21,18 @@
 
 [LeechBlock NG](https://github.com/proginosko/LeechBlockNG) is the reference for the technical behaviour. When something is not specified, look at how LeechBlock does it.
 
-| LeechBlock                                               | Here                      | Spec                               |
-| -------------------------------------------------------- | ------------------------- | ---------------------------------- |
-| Block set                                                | Group                     | [02](./02-data-model-storage.md)   |
-| `getRegExpSites()` / `patternToRegExp()` (`common.js`)   | Ported, reduced syntax    | [03](./03-matching-and-periods.md) |
-| `getTimePeriodStart()` (`common.js`)                     | Ported, offset always 0   | [03](./03-matching-and-periods.md) |
-| `timedata` positional array                              | Typed `GroupUsage`        | [02](./02-data-model-storage.md)   |
-| `processTabs()` / `clockPageTime()` / `updateTimeData()` | Heartbeat accounting      | [04](./04-tracking-engine.md)      |
-| `countFocus` on, `allFocused` off, `useDocFocus` on      | Hardcoded rule            | [04](./04-tracking-engine.md)      |
-| `applyFilter()` (`content.js`)                           | Grayscale mode            | [05](./05-content-script.md)       |
-| `updateTimer()` (`content.js`)                           | Countdown widget          | [05](./05-content-script.md)       |
-| Temporary override                                       | Bypass                    | [04](./04-tracking-engine.md)      |
-| Redirect to `blocked.html`                               | Not used: in-page overlay | [05](./05-content-script.md)       |
+| LeechBlock                                               | Here                    | Spec                               |
+| -------------------------------------------------------- | ----------------------- | ---------------------------------- |
+| Block set                                                | Group                   | [02](./02-data-model-storage.md)   |
+| `getRegExpSites()` / `patternToRegExp()` (`common.js`)   | Ported, reduced syntax  | [03](./03-matching-and-periods.md) |
+| `getTimePeriodStart()` (`common.js`)                     | Ported, offset always 0 | [03](./03-matching-and-periods.md) |
+| `timedata` positional array                              | Typed `GroupUsage`      | [02](./02-data-model-storage.md)   |
+| `processTabs()` / `clockPageTime()` / `updateTimeData()` | Heartbeat accounting    | [04](./04-tracking-engine.md)      |
+| `countFocus` on, `allFocused` off, `useDocFocus` on      | Hardcoded rule          | [04](./04-tracking-engine.md)      |
+| `applyFilter()` (`content.js`)                           | Grayscale mode          | [05](./05-content-script.md)       |
+| `updateTimer()` (`content.js`)                           | Countdown widget        | [05](./05-content-script.md)       |
+| Temporary override                                       | Bypass                  | [04](./04-tracking-engine.md)      |
+| Redirect to `blocked.html`                               | Separate page mode only | [05](./05-content-script.md)       |
 
 ## Project layout
 
@@ -44,6 +44,7 @@ entrypoints/
   popup/                     # index.html, main.ts, App.vue
   options/                   # settings page
   onboarding/                # "grant access" page
+  blocked/                   # separate page block mode
 components/                  # Vue components shared by extension pages
 utils/                       # pure, unit-tested logic
   patterns.ts                # pattern compilation and matching

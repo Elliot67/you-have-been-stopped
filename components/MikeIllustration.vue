@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import notice from '@/assets/media/mike/mike-notice.avif';
 import sleep from '@/assets/media/mike/mike-sleep.avif';
+import stop from '@/assets/media/mike/mike-stop.avif';
 import watch from '@/assets/media/mike/mike-watch.avif';
 
 /**
@@ -9,12 +10,12 @@ import watch from '@/assets/media/mike/mike-watch.avif';
  * Extension pages only: the blocking screen inlines its own image (see entrypoints/content/Overlay.vue).
  */
 const props = defineProps<{
-  pose: 'watch' | 'notice' | 'sleep';
+  pose: 'watch' | 'notice' | 'sleep' | 'stop';
   /** Displayed size in px (the images are square). Omitted: fills the width of its container. */
   size?: number;
 }>();
 
-const sources = { notice, sleep, watch };
+const sources = { notice, sleep, stop, watch };
 const src = computed(() => sources[props.pose]);
 </script>
 

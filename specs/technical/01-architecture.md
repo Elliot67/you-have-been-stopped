@@ -35,14 +35,16 @@
 
 ## Messages (`utils/messaging.ts`)
 
-| Message        | Direction                                          | Payload                      | Reply       |
-| -------------- | -------------------------------------------------- | ---------------------------- | ----------- |
-| `getState`     | content or popup → bg (no counting from the popup) | `{ url }`                    | `PageState` |
-| `heartbeat`    | content → bg                                       | `{ url, visible, hasFocus }` | `PageState` |
-| `grantBypass`  | content → bg                                       | `{ groupIds, seconds }`      | `PageState` |
-| `closeTab`     | content → bg                                       | -                            | -           |
-| `openOptions`  | content → bg                                       | -                            | -           |
-| `stateChanged` | bg → content (`sendMessage` with `tabId`)          | `PageState`                  | -           |
+| Message           | Direction                                          | Payload                      | Reply       |
+| ----------------- | -------------------------------------------------- | ---------------------------- | ----------- |
+| `getState`        | content or popup → bg (no counting from the popup) | `{ url }`                    | `PageState` |
+| `heartbeat`       | content → bg                                       | `{ url, visible, hasFocus }` | `PageState` |
+| `grantBypass`     | content → bg                                       | `{ groupIds, seconds }`      | `PageState` |
+| `peekState`       | blocked page → bg                                  | `{ url }`                    | `PageState` |
+| `showBlockedPage` | content → bg                                       | `{ url }`                    | -           |
+| `closeTab`        | content → bg                                       | -                            | -           |
+| `openOptions`     | content → bg                                       | -                            | -           |
+| `stateChanged`    | bg → content (`sendMessage` with `tabId`)          | `PageState`                  | -           |
 
 ```ts
 interface PageState {
@@ -54,7 +56,7 @@ interface PageState {
   budgetSeconds: number;
   resetsAt: number; // epoch ms
   expired: boolean;
-  blockMode: 'overlay' | 'grayscale'; // 'overlay' wins across expired groups
+  blockMode: 'overlay' | 'grayscale' | 'page'; // across expired groups: 'page' wins, then 'overlay'
   expiredGroupIds: string[];
   bypassRemainingSeconds?: number;
   // display settings needed in the page

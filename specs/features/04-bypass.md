@@ -16,6 +16,6 @@ From the blocking screen, let the user knowingly give themselves a little more t
 
 ## Rules
 
-- Only available from the blocking screen, once expired. Never before expiry, never in black and white mode.
+- Only available from the blocking screen or the separate page, once expired. Never before expiry, never in black and white mode.
 - Unlimited number of bypasses.
 - The number of bypasses is not recorded nor shown.

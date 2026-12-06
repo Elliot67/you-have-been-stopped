@@ -7,6 +7,7 @@
 | `popup/`      | `action.default_popup`                | Fluid width (full page on Firefox Android) |
 | `options/`    | `options_ui` with `open_in_tab: true` | Groups, global settings, import/export     |
 | `onboarding/` | Unlisted page                         | Host permission request                    |
+| `blocked/`    | Unlisted page                         | Separate page block mode                   |
 
 All are Vue apps with `<meta name="viewport" content="width=device-width, initial-scale=1">`.
 

@@ -76,9 +76,13 @@ Settings
 - Toggling a group on or off changes no layout, only colors: a disabled group card has a dashed muted outline and no shadow (same language as disabled buttons), its title in `--color-ink-soft`.
 - A group with a questionable configuration shows no warning text and no orange card border: only the warning indicator inline right after its name, whose accessible name and tooltip list the warnings.
 - Editing a group replaces the list by the edit form (same page, "Back" link), so it works the same on mobile:
-  Name, enabled switch, sites textarea with syntax help (collapsible), budget (hours + minutes inputs), period (select: 30 min / 1 h / 2 h / 3 h / 4 h / 6 h / 8 h / 12 h / 1 day / 1 week, with the help sentence of the selected period below), active days (weekday picker), block mode (segmented: Blocking screen / Black and white), then [Save] (primary) [Cancel] (ghost) and a separated [Delete group] (destructive, red, inline confirmation).
+  Name, enabled switch, sites textarea with syntax help (collapsible), budget (hours + minutes inputs), period (select: 30 min / 1 h / 2 h / 3 h / 4 h / 6 h / 8 h / 12 h / 1 day / 1 week, with the help sentence of the selected period below), active days (weekday picker), block mode (segmented: Blocking screen / Black and white / Separate page), then [Save] (primary) [Cancel] (ghost) and a separated [Delete group] (destructive, red, inline confirmation).
 - Warnings in the form: each one under the field it concerns (name; sites; budget; active days), with the field label highlighted in orange and followed by the warning indicator (see [02](./02-components.md)). Above [Save], a banner says the group has N things to check and can still be saved. Warnings never prevent saving.
 
 ## Onboarding (access to websites)
 
 - Single centered card (max-width 720 px): on the left (60 %) title "One more step", short explanation (why access to all sites is needed, nothing leaves the device), primary "Grant access" button, success state once granted ("Open settings" replaces this tab with the settings, "Close tab"); on the right (40 %) Mike `notice`, then Mike `sleep` once access is granted. Under 560 px: one column, Mike (160 px) above the text.
+
+## Separate page (block mode)
+
+Deliberately simple: one centered card (max 480 px) on the page background, content aligned left: Mike (stop pose, 120 px), group chips and site, "Time's up" title with the accent highlight, usage and reset lines, bypass buttons (dashed and disabled during the wait, primary after), then "Close tab" and "Settings" ghost links on one row.

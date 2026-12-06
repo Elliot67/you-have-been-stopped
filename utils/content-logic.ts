@@ -28,6 +28,11 @@ export function shouldShowOverlay(state: PageState | null | undefined): boolean 
   return !!state && state.tracked && state.expired && state.blockMode === 'overlay';
 }
 
+/** The tab must go to the blocked page (separate page block mode). */
+export function shouldShowBlockedPage(state: PageState | null | undefined): boolean {
+  return !!state && state.tracked && state.expired && state.blockMode === 'page';
+}
+
 export function shouldApplyGrayscale(state: PageState | null | undefined): boolean {
   return !!state && state.tracked && state.expired && state.blockMode === 'grayscale';
 }

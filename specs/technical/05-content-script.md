@@ -35,6 +35,14 @@ Same as LeechBlock `applyFilter()`:
 - Save `document.documentElement.style.filter`, set `grayscale(100%)`, restore on unblock.
 - `MutationObserver` on the `style` attribute of `<html>` re-applies it if the site overwrites it.
 
+## Separate page (block mode `page`)
+
+- When `expired && blockMode === 'page'`, the content script sends `showBlockedPage { url: location.href }` once per page. The background calls `tabs.update(tabId, { url: blocked.html?url=<address> })`, so `blocked.html` is not a web-accessible resource.
+- `entrypoints/blocked/`: Vue page. It reads the address with `parseBlockedTarget()` (`utils/blocked-page.ts`, http(s) only) and asks `peekState { url }` on load, every 5 s and when it becomes visible. `peekState` computes the state without counting nor tab bookkeeping, like the popup.
+- When the state is no longer `expired` with `blockMode === 'page'`, the page does `location.replace(address)`.
+- Bypass: same 5 s of visible time, then `grantBypass` with `expiredGroupIds` and `location.replace(address)`.
+- No overlay, no grayscale and no timer on the site while the tab goes to the separate page.
+
 ## Timer
 
 - Shown when `tracked && showTimer && !(overlay shown)`, hidden when `document.fullscreenElement`.

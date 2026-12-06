@@ -581,6 +581,15 @@ describe('buildPageState', () => {
     expect(grayOnly).toMatchObject({ blockMode: 'grayscale', expiredGroupIds: [gray.id] });
   });
 
+  it('lets the separate page win across expired groups', () => {
+    const page = group({ blockMode: 'page' });
+    const overlay = group({ blockMode: 'overlay' });
+    const notExpired = group({ blockMode: 'page', budgetMinutes: 60 });
+    const used = { [page.id]: usage({ usedSeconds: 600 }), [overlay.id]: usage({ usedSeconds: 600 }) };
+    expect(buildPageState([overlay, page], used, settings, true, NOW).blockMode).toBe('page');
+    expect(buildPageState([overlay, notExpired], used, settings, true, NOW).blockMode).toBe('overlay');
+  });
+
   it('reports the smallest running bypass and keeps counting', () => {
     const a = group();
     const b = group();

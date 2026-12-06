@@ -32,6 +32,7 @@ Two levels only: **unit** and **end-to-end**. No component tests.
   - Mike shows on the blocking screen and is never a broken image, even on a site with a strict CSP.
   - On a short screen the blocking screen scrolls, the page does not.
   - Grayscale mode applied on expiry, page still usable, timer shows `0:00`.
+  - Separate page mode: expired site goes to `blocked.html`, bypass after 5 s brings the tab back, the separate page returns once the extra time is consumed.
   - SPA navigation into and out of a tracked path.
   - Settings: create, edit (with warnings), delete a group; popup "Add to group".
   - Missing access (flag forced in storage): the settings show the access banner, whose button leads to the onboarding page; once access is granted, its "Open settings" button replaces the tab with the settings.
@@ -48,6 +49,7 @@ Manual checklist before each release, run with `wxt -b firefox` and `web-ext run
 | Switching window / app stops counting                 | ☐       | ☐               |
 | Overlay blocks interaction, pauses media              | ☐       | ☐               |
 | Grayscale mode applied and removed                    | ☐       | ☐               |
+| Separate page: redirect, bypass, back to the site     | ☐       | ☐               |
 | Bypass wait + buttons                                 | ☐       | ☐               |
 | Timer visible and collapsible                         | ☐       | ☐               |
 | Popup / settings usable                               | ☐       | ☐ (portrait)    |

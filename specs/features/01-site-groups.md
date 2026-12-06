@@ -6,15 +6,15 @@ Let the user define named groups of websites sharing a single time budget.
 
 ## A group has
 
-| Setting     | Default         | Description                                                             |
-| ----------- | --------------- | ----------------------------------------------------------------------- |
-| Name        |                 | e.g. "Social"                                                           |
-| Enabled     | on              | A disabled group is neither tracked nor blocked                         |
-| Sites       | empty           | List of site patterns, one per line                                     |
-| Budget      | 15 min          | Time allowed per period, entered in hours and minutes (e.g. 1 h 30 min) |
-| Period      | 1 day           | See below                                                               |
-| Active days | all             | Days of the week on which the limit applies                             |
-| Block mode  | Blocking screen | Blocking screen or black and white, see [03](./03-blocking.md)          |
+| Setting     | Default         | Description                                                                   |
+| ----------- | --------------- | ----------------------------------------------------------------------------- |
+| Name        |                 | e.g. "Social"                                                                 |
+| Enabled     | on              | A disabled group is neither tracked nor blocked                               |
+| Sites       | empty           | List of site patterns, one per line                                           |
+| Budget      | 15 min          | Time allowed per period, entered in hours and minutes (e.g. 1 h 30 min)       |
+| Period      | 1 day           | See below                                                                     |
+| Active days | all             | Days of the week on which the limit applies                                   |
+| Block mode  | Blocking screen | Blocking screen, black and white or separate page, see [03](./03-blocking.md) |
 
 ## Site list
 

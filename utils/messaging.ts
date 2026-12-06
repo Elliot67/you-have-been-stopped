@@ -16,6 +16,10 @@ export interface ProtocolMap {
   getState(data: { url: string }): PageState;
   heartbeat(data: HeartbeatPayload): PageState;
   grantBypass(data: { groupIds: string[]; seconds: number }): PageState;
+  /** Blocked page → background: state of the blocked URL, computed without counting nor bookkeeping. */
+  peekState(data: { url: string }): PageState;
+  /** Content script → background: sends the sender tab to the blocked page (separate page block mode). */
+  showBlockedPage(data: { url: string }): void;
   closeTab(): void;
   openOptions(): void;
   /** Background → content script (`sendMessage('stateChanged', state, tabId)`). */

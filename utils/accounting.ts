@@ -273,5 +273,7 @@ export function buildPageState(
 
 function getBlockMode(expiredEntries: { group: Group; status: GroupStatus }[]): PageState['blockMode'] {
   if (expiredEntries.length === 0) return 'overlay';
-  return expiredEntries.some((e) => e.group.blockMode === 'overlay') ? 'overlay' : 'grayscale';
+  const modes = new Set(expiredEntries.map((e) => e.group.blockMode));
+  if (modes.has('page')) return 'page';
+  return modes.has('overlay') ? 'overlay' : 'grayscale';
 }

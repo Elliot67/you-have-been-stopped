@@ -87,7 +87,16 @@ const invalidLines = computed(() => {
 const blockModeOptions: SegmentedOption<BlockMode>[] = [
   { value: 'overlay', label: t('options_blockModeOverlay'), testId: 'group-mode-overlay' },
   { value: 'grayscale', label: t('options_blockModeGrayscale'), testId: 'group-mode-grayscale' },
+  { value: 'page', label: t('options_blockModePage'), testId: 'group-mode-page' },
 ];
+const blockModeHelp = computed(
+  () =>
+    ({
+      overlay: t('options_blockModeOverlayHelp'),
+      grayscale: t('options_blockModeGrayscaleHelp'),
+      page: t('options_blockModePageHelp'),
+    })[draft.value.blockMode],
+);
 
 const nameInput = ref<HTMLInputElement>();
 const title = ref<HTMLHeadingElement>();
@@ -273,7 +282,7 @@ async function save() {
           aria-describedby="group-mode-help"
         />
         <p id="group-mode-help" class="field__help">
-          {{ draft.blockMode === 'overlay' ? t('options_blockModeOverlayHelp') : t('options_blockModeGrayscaleHelp') }}
+          {{ blockModeHelp }}
         </p>
       </div>
 

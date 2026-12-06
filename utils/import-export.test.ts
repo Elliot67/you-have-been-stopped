@@ -18,6 +18,7 @@ describe('buildExport', () => {
     const groups = [
       createGroup({ name: 'Social', sites: 'reddit.com\nx.com', budgetMinutes: 90, periodSeconds: 3600 }),
       createGroup({ name: 'Video', blockMode: 'grayscale', activeDays: [false, true, true, true, true, true, false] }),
+      createGroup({ name: 'News', blockMode: 'page' }),
     ];
     const exported = buildExport(groups, settings);
     expect(exported.app).toBe('you-have-been-stopped');

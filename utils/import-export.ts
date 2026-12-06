@@ -1,4 +1,5 @@
 import {
+  BLOCK_MODES,
   DEFAULT_SETTINGS,
   PERIODS,
   TIMER_CORNERS,
@@ -134,7 +135,7 @@ function parseGroup(raw: unknown): Group | undefined {
     group.activeDays = [...days] as Weekdays;
   }
   if (raw.blockMode !== undefined) {
-    if (raw.blockMode !== 'overlay' && raw.blockMode !== 'grayscale') return undefined;
+    if (!BLOCK_MODES.includes(raw.blockMode as BlockMode)) return undefined;
     group.blockMode = raw.blockMode as BlockMode;
   }
   return group;

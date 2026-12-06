@@ -5,7 +5,9 @@ export type Weekdays = [boolean, boolean, boolean, boolean, boolean, boolean, bo
 export type PeriodSeconds = 1800 | 3600 | 7200 | 10800 | 14400 | 21600 | 28800 | 43200 | 86400 | 604800;
 export const PERIODS: readonly PeriodSeconds[] = [1800, 3600, 7200, 10800, 14400, 21600, 28800, 43200, 86400, 604800];
 
-export type BlockMode = 'overlay' | 'grayscale';
+/** `page`: the tab goes to the extension's blocked page (fallback for sites that break the blocking screen). */
+export type BlockMode = 'overlay' | 'grayscale' | 'page';
+export const BLOCK_MODES: readonly BlockMode[] = ['overlay', 'grayscale', 'page'];
 
 export type TimerCorner = 'top-left' | 'top-right' | 'bottom-right' | 'bottom-left';
 export const TIMER_CORNERS: readonly TimerCorner[] = ['top-left', 'top-right', 'bottom-right', 'bottom-left'];
@@ -55,7 +57,7 @@ export interface PageState {
   budgetSeconds: number; // of the most constrained group
   resetsAt: number; // epoch ms, end of the period of the most constrained group
   expired: boolean;
-  blockMode: BlockMode; // 'overlay' wins across expired groups
+  blockMode: BlockMode; // across expired groups: 'page' wins, then 'overlay'
   expiredGroupIds: string[];
   bypassRemainingSeconds?: number; // smallest running bypass across matching groups whose budget is used up
   // display settings needed in the page
