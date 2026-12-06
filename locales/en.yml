@@ -1,7 +1,7 @@
 # common
 locale: 'en'
 extName: 'You Have Been Stopped'
-extDescription: 'Limit the time you spend on groups of websites, then get stopped right on the page.'
+extDescription: 'Gentle time limits on distracting sites.'
 untitledGroup: 'Untitled group'
 period_1800: '30 minutes'
 period_3600: '1 hour'

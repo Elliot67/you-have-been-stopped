@@ -16,4 +16,11 @@
 
 Coming soon on the Chrome Web Store and Firefox Add-ons (desktop and Android).
 
+### Install from GitHub
+
+Download the zip for your browser from the [releases](https://github.com/Elliot67/you-have-been-stopped/releases):
+
+- **Chrome**: unzip it, open `chrome://extensions`, turn on developer mode, then click "Load unpacked".
+- **Firefox**: open `about:debugging#/runtime/this-firefox`, then click "Load Temporary Add-on" and select the zip. Firefox removes it when it restarts ([why](https://support.mozilla.org/kb/add-on-signing-in-firefox)).
+
 > Inspired by [LeechBlock NG](https://github.com/proginosko/LeechBlockNG)

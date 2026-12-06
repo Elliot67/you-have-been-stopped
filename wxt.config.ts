@@ -9,6 +9,7 @@ export default defineConfig({
     name: '__MSG_extName__',
     description: '__MSG_extDescription__',
     default_locale: 'en',
+    homepage_url: 'https://github.com/Elliot67/you-have-been-stopped',
     permissions: ['storage', 'tabs'],
     // Also requestable again from the onboarding page when the user withheld it (Firefox, Chrome site access).
     host_permissions: ['<all_urls>'],

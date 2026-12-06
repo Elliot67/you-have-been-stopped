@@ -2,7 +2,7 @@
   "name": "you-have-been-stopped",
   "version": "0.0.0",
   "private": true,
-  "description": "Limit the time spent on groups of websites.",
+  "description": "Gentle time limits on distracting sites.",
   "type": "module",
   "scripts": {
     "dev": "wxt",
@@ -17,7 +17,8 @@
     "test:watch": "vitest",
     "test:e2e": "wxt build && playwright test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "release": "node scripts/release.ts"
   },
   "dependencies": {
     "@webext-core/messaging": "^4.0.2",
