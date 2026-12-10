@@ -14,7 +14,8 @@
 
 ## Installation
 
-Coming soon on the Chrome Web Store and Firefox Add-ons (desktop and Android).
+- **Google Chrome, Microsoft Edge, Opera, Brave**: [Chrome Web Store](https://chromewebstore.google.com/detail/you-have-been-stopped/ngkappholbigineildochibkdhbdfaag)
+- **Firefox** (desktop and Android): [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/you-have-been-stopped/)
 
 ### Install from GitHub
 
