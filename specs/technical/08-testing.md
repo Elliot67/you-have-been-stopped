@@ -31,6 +31,8 @@ Two levels only: **unit** and **end-to-end**. No component tests.
   - Bypass: buttons disabled 5 s, +30 s unblocks all tabs, overlay returns once consumed.
   - Mike shows on the blocking screen and is never a broken image, even on a site with a strict CSP.
   - On a short screen the blocking screen scrolls, the page does not.
+  - After a bypass the page is back at its scroll position (document scroll, and `html, body { height: 100% }`).
+  - Lost replies (Firefox: page frozen in the back/forward cache, extension process killed): `loseReplies()` replaces `chrome.runtime.sendMessage` in the content script's isolated world (Chrome DevTools Protocol), so messages reach the background but get no reply. A lost heartbeat reply does not stop the heartbeats (the page is still blocked on time), and a page back from the back/forward cache asks for its state at once. The back/forward cache is off in Playwright's Chromium: the `backForwardCache` fixture option turns it on.
   - Grayscale mode applied on expiry, page still usable, timer shows `0:00`.
   - Separate page mode: expired site goes to `blocked.html`, bypass after 5 s brings the tab back, the separate page returns once the extra time is consumed.
   - SPA navigation into and out of a tracked path.

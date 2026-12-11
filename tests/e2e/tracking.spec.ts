@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { fakeSite, makeGroup, readStorage, seed } from './helpers';
+import { fakeSite, loseReplies, makeGroup, makeUsage, readStorage, seed } from './helpers';
 import type { GroupUsage } from '../../utils/types';
 
 test.beforeEach(async ({ context }) => {
@@ -73,4 +73,62 @@ test('SPA navigation into and out of a tracked path', async ({ background, page 
 
   await page.evaluate(() => history.pushState({}, '', '/r/free/other'));
   await expect(page.locator('yhbs-timer')).toHaveCount(0, { timeout: 3000 });
+});
+
+test('a reply that never comes does not stop the heartbeats: the page is still blocked on time', async ({
+  background,
+  page,
+  extensionId,
+}) => {
+  test.setTimeout(60_000);
+  const group = makeGroup({ budgetMinutes: 1 });
+  await seed(background, { groups: [group], usage: { [group.id]: makeUsage(group, 48) } });
+  await page.goto('https://www.reddit.com/');
+  await page.bringToFront();
+  await expect(page.getByTestId('yhbs-timer')).toBeVisible();
+
+  // The next heartbeat reaches the background but its reply is lost.
+  const replies = await loseReplies(page, extensionId);
+  await replies.set(1);
+  await expect(page.getByTestId('yhbs-overlay')).toBeVisible({ timeout: 25_000 });
+});
+
+test.describe('back/forward cache', () => {
+  test.use({ backForwardCache: true });
+
+  test('back to a page from the back/forward cache: it asks for its state at once', async ({
+    background,
+    page,
+    extensionId,
+  }) => {
+    await seed(background, { groups: [makeGroup()] });
+    await page.goto('https://www.reddit.com/');
+    await page.bringToFront();
+    await expect(page.getByTestId('yhbs-timer')).toBeVisible();
+    await page.evaluate(() =>
+      addEventListener('pageshow', (event) => {
+        if (event.persisted) (window as unknown as { restoredAt: number }).restoredAt = Date.now();
+      }),
+    );
+
+    // A request sent just before leaving, whose reply is lost (Firefox, page frozen in the cache).
+    const replies = await loseReplies(page, extensionId);
+    await replies.set('all');
+    await page.evaluate(() => dispatchEvent(new Event('blur')));
+    await page.goto('https://www.example.org/');
+    await page.waitForTimeout(500);
+    // `commit`: a page restored from the cache fires no `load`.
+    await page.goBack({ waitUntil: 'commit' });
+    const restoredAt = await expect
+      .poll(() => page.evaluate(() => (window as unknown as { restoredAt?: number }).restoredAt))
+      .toBeGreaterThan(0)
+      .then(() => page.evaluate(() => (window as unknown as { restoredAt: number }).restoredAt));
+
+    // Not with the next regular heartbeat (up to 5 s later): right away.
+    await expect
+      .poll(async () => (await replies.sentAt()).some((at) => at >= restoredAt && at - restoredAt < 1000), {
+        timeout: 2000,
+      })
+      .toBe(true);
+  });
 });

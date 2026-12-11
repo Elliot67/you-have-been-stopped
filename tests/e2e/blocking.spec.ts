@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { fakeSite, makeGroup, makeUsage, message, seed } from './helpers';
+import { SITE_HTML, fakeSite, makeGroup, makeUsage, message, seed } from './helpers';
 
 test.beforeEach(async ({ context }) => {
   await fakeSite(context, 'https://www.reddit.com/**');
@@ -173,6 +173,40 @@ test('the blocking screen scrolls when it is taller than the screen, the page do
   await expect(page.getByTestId('yhbs-close-tab')).toBeInViewport();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
+
+// Long feeds (Reddit, X): the page must come back where it was. Many sites give `html` and `body` a 100% height,
+// where `overflow: hidden` on both clips the document to the screen and sends the page back to the top.
+for (const layout of [
+  { name: 'document scroll', css: '' },
+  { name: 'full height html and body', css: 'html, body { height: 100%; }' },
+]) {
+  test(`after a bypass the page is back at the same scroll position (${layout.name})`, async ({
+    background,
+    context,
+    page,
+  }) => {
+    test.setTimeout(40_000);
+    await fakeSite(context, 'https://feed.example/**', SITE_HTML.replace('</style>', `${layout.css}</style>`));
+    const group = makeGroup({ budgetMinutes: 1, sites: 'feed.example' });
+    await seed(background, {
+      groups: [group],
+      settings: { bypassDurationsSeconds: [60], showTimer: true, timerCorner: 'top-left', matchAllSubdomains: false },
+      usage: { [group.id]: makeUsage(group, 56) },
+    });
+    await page.goto('https://feed.example/');
+    await page.bringToFront();
+    await page.evaluate(() => window.scrollTo(0, 1500));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(1500);
+
+    await expect(page.getByTestId('yhbs-overlay')).toBeVisible({ timeout: 10_000 });
+    const button = page.getByTestId('yhbs-bypass-60');
+    await expect(button).toBeEnabled({ timeout: 7000 });
+    await button.click();
+
+    await expect(page.locator('yhbs-overlay')).toHaveCount(0, { timeout: 3000 });
+    expect(await page.evaluate(() => window.scrollY)).toBe(1500);
+  });
+}
 
 test('separate page: the tab goes to the blocked page, a bypass brings it back', async ({ background, page }) => {
   test.setTimeout(60_000);

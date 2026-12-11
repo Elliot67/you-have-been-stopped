@@ -191,22 +191,32 @@ test('settings: comment lines of the sites editor are highlighted where OpaqueRa
 
 test('missing access: settings show the popup banner, which leads to the onboarding page', async ({
   background,
+  context,
   page,
   extensionId,
 }) => {
-  await background.evaluate(() => chrome.storage.local.set({ missingHostAccess: true }));
+  // Access really removed (the user's own gesture in chrome://extensions > Details > Site access): the flag comes
+  // from the background's own check. Writing it from the test raced with that check, which put it back to false.
+  const extensions = await context.newPage();
+  await extensions.goto(`chrome://extensions/?id=${extensionId}`);
+  await extensions.locator('select#hostAccess').selectOption('ON_CLICK');
+
+  await page.bringToFront();
   await page.goto(`chrome-extension://${extensionId}/options.html`);
   const banner = page.getByTestId('access-banner');
   await expect(banner).toContainText(await message(background, 'common_missingAccess'));
   await banner.getByTestId('access-banner-open').click();
   await expect(page).toHaveURL(`chrome-extension://${extensionId}/onboarding.html`);
+  await expect(page.getByTestId('onboarding-success')).toHaveCount(0);
 
-  // Chrome always has access: success state, whose button replaces this tab with the settings.
+  // Access back: success state, whose button replaces this tab with the settings.
+  await extensions.locator('select#hostAccess').selectOption('ON_ALL_SITES');
   await expect(page.getByTestId('onboarding-success')).toBeVisible();
-  const tabs = page.context().pages().length;
+  const tabs = context.pages().length;
   await page.getByTestId('onboarding-open-settings').click();
   await expect(page).toHaveURL(`chrome-extension://${extensionId}/options.html`);
-  expect(page.context().pages()).toHaveLength(tabs);
+  expect(context.pages()).toHaveLength(tabs);
+  await expect(page.getByTestId('access-banner')).toHaveCount(0);
 });
 
 test('Chrome site access restricted by the user: banner shown, gone once access is back', async ({

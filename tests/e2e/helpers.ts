@@ -7,7 +7,7 @@ import type { Group, GroupUsage, Settings } from '../../utils/types';
 // Service worker global, only used inside `evaluate` callbacks.
 declare const chrome: any;
 
-const SITE_HTML = fs.readFileSync(path.resolve('tests/e2e/pages/site.html'), 'utf8');
+export const SITE_HTML = fs.readFileSync(path.resolve('tests/e2e/pages/site.html'), 'utf8');
 
 /** Answers every request matching `pattern` (e.g. `https://www.reddit.com/**`) with the local fake site. */
 export async function fakeSite(context: BrowserContext, pattern: string, html = SITE_HTML): Promise<void> {
@@ -66,4 +66,57 @@ export async function focus(page: Page): Promise<void> {
 /** A message in the language the extension actually uses (the test browser may not be in English). */
 export async function message(background: Worker, key: string, substitutions: string[] = []): Promise<string> {
   return background.evaluate(([k, subs]) => chrome.i18n.getMessage(k, subs) as string, [key, substitutions] as const);
+}
+
+/**
+ * Makes the content script of `page` lose the replies of the background, as Firefox does for a page frozen in the
+ * back/forward cache or when the extension process is killed: messages still reach the background, but their reply
+ * never comes back (no answer, no error). Chrome itself turns such cases into errors, hence this simulation.
+ * Runs in the content script's isolated world (Chrome DevTools Protocol). Returns the controls of the simulation.
+ */
+export async function loseReplies(
+  page: Page,
+  extensionId: string,
+): Promise<{ set: (lost: number | 'all' | 'none') => Promise<void>; sentAt: () => Promise<number[]> }> {
+  const cdp = await page.context().newCDPSession(page);
+  // Context ids change when the page comes back from the back/forward cache (same JS state): looked up on each call.
+  const worlds = new Set<number>();
+  cdp.on('Runtime.executionContextCreated', ({ context }) => {
+    if (context.auxData?.type === 'isolated') worlds.add(context.id);
+  });
+  cdp.on('Runtime.executionContextDestroyed', ({ executionContextId }) => worlds.delete(executionContextId));
+  cdp.on('Runtime.executionContextsCleared', () => worlds.clear());
+  await cdp.send('Runtime.enable');
+  const evaluate = async (contextId: number, expression: string) =>
+    (await cdp.send('Runtime.evaluate', { contextId, expression, returnByValue: true })).result.value;
+  /** In the content script world of the page set up below (`installed`), or of the current page. */
+  const run = async (expression: string, installed = true) => {
+    const check = `chrome.runtime?.id === ${JSON.stringify(extensionId)}${installed ? ' && !!globalThis.__lost' : ''}`;
+    for (const id of [...worlds].reverse()) {
+      if ((await evaluate(id, check).catch(() => false)) === true) return evaluate(id, expression);
+    }
+    throw new Error('Content script world not found');
+  };
+  await run(
+    `(() => {
+      if (globalThis.__lost) return;
+      const original = chrome.runtime.sendMessage.bind(chrome.runtime);
+      globalThis.__lost = { left: 0, sentAt: [] };
+      chrome.runtime.sendMessage = (message, callback) => {
+        const lost = globalThis.__lost;
+        lost.sentAt.push(Date.now());
+        if (lost.left <= 0) return original(message, callback);
+        lost.left -= 1;
+        original(message, () => void chrome.runtime.lastError);
+      };
+    })()`,
+    false,
+  );
+  return {
+    set: async (lost) => {
+      const left = lost === 'all' ? 'Infinity' : lost === 'none' ? '0' : String(lost);
+      await run(`globalThis.__lost.left = ${left}`);
+    },
+    sentAt: async () => (await run('globalThis.__lost.sentAt')) as number[],
+  };
 }

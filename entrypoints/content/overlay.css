@@ -179,7 +179,11 @@ h1 {
   color: var(--color-ink-muted);
 }
 
-/* 5 s wait before the extra time buttons: a bar (fill only, no track) along the bottom edge of the extra time box, yellow once ready. */
+/*
+ * 5 s wait before the extra time buttons: a bar (fill only, no track) along the bottom edge of the extra time box,
+ * yellow once ready. A CSS animation of `transform` only, run by the compositor: smooth even when the page is busy.
+ * Duration and start offset are set inline from the script (`BYPASS_WAIT_MS`, visible time already spent).
+ */
 .wait {
   position: absolute;
   bottom: 0;
@@ -191,17 +195,37 @@ h1 {
 .wait__fill {
   height: 100%;
   background: var(--color-ink);
+  transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 100ms linear;
+  animation-name: yhbs-wait;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* Page hidden: the wait does not run (the script starts the animation again at the right offset when back). */
+.wait--paused .wait__fill {
+  animation-play-state: paused;
 }
 
 .wait--done .wait__fill {
+  animation: none;
+  transform: none;
   background: var(--color-accent);
 }
 
+@keyframes yhbs-wait {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Reduced motion: one step per second instead of a continuous movement. */
 @media (prefers-reduced-motion: reduce) {
   .wait__fill {
-    transition: none;
+    animation-timing-function: steps(5, end);
   }
 }
 

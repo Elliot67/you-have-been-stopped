@@ -29,7 +29,7 @@ Rendered on websites inside shadow roots: must look the same on any site, in bot
 
 - Mike `stop` on the right of the status (chips, title, usage, reset time), 160 px wide, vertically centered. Under 560 px: one column, chips, Mike (160 px), title, usage and reset lines. Removed if the image fails to load. See Mike in [02](./02-components.md).
 - Title: the text "Time's up." sits on an accent highlight (`--color-accent` background, `--radius-sm`, horizontal padding 8 px).
-- 5 s wait: a 6 px bar along the bottom edge of the extra time box (no track, no outline: only the `--color-ink` fill) fills up linearly and smoothly (updated every 100 ms), then turns yellow; no countdown text. Buttons stay disabled (dashed) until it is full, then become primary buttons. After a click the page unblocks at once.
+- 5 s wait: a 6 px bar along the bottom edge of the extra time box (no track, no outline: only the `--color-ink` fill) fills up linearly and smoothly (CSS animation of `transform`, one step per second under reduced motion), then turns yellow; no countdown text. Buttons stay disabled (dashed) until it is full, then become primary buttons. After a click the page unblocks at once.
 - The card never shrinks to the screen height: when taller than the screen, the blocking screen scrolls (the page behind never does).
 - Under 420 px: card full width with `--space-4` margin, display text 34 / 38 px, bypass buttons stacked full width.
 - Several groups: one chip per group.

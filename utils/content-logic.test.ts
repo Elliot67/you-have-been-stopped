@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   blockingGroups,
-  bypassWaitSecondsLeft,
   computeTimerView,
+  createVisibleWait,
   isTrackableUrl,
   marker,
   msUntilNextTick,
@@ -154,14 +154,56 @@ describe('preciseExpiryDelayMs', () => {
   });
 });
 
-describe('bypassWaitSecondsLeft', () => {
-  it('counts down 5 s of visible time', () => {
-    expect(bypassWaitSecondsLeft(0)).toBe(5);
-    expect(bypassWaitSecondsLeft(999)).toBe(5);
-    expect(bypassWaitSecondsLeft(1000)).toBe(4);
-    expect(bypassWaitSecondsLeft(4999)).toBe(1);
-    expect(bypassWaitSecondsLeft(5000)).toBe(0);
-    expect(bypassWaitSecondsLeft(9000)).toBe(0);
+describe('createVisibleWait', () => {
+  afterEach(() => vi.useRealTimers());
+
+  function setup(visible: boolean) {
+    vi.useFakeTimers();
+    let clock = 0;
+    const onDone = vi.fn();
+    const wait = createVisibleWait(5000, visible, onDone, () => clock);
+    const advance = (ms: number) => {
+      clock += ms;
+      vi.advanceTimersByTime(ms);
+    };
+    return { wait, onDone, advance };
+  }
+
+  it('is done after 5 s of visible time', () => {
+    const { wait, onDone, advance } = setup(true);
+    advance(4999);
+    expect(onDone).not.toHaveBeenCalled();
+    expect(wait.elapsedMs()).toBe(4999);
+    advance(1);
+    expect(onDone).toHaveBeenCalledOnce();
+    expect(wait.elapsedMs()).toBe(5000);
+  });
+
+  it('does not count hidden time', () => {
+    const { wait, onDone, advance } = setup(false);
+    advance(10_000);
+    expect(wait.elapsedMs()).toBe(0);
+    wait.setVisible(true);
+    advance(3000);
+    wait.setVisible(false);
+    advance(60_000);
+    expect(onDone).not.toHaveBeenCalled();
+    expect(wait.elapsedMs()).toBe(3000);
+    wait.setVisible(true);
+    wait.setVisible(true);
+    advance(1999);
+    expect(onDone).not.toHaveBeenCalled();
+    advance(1);
+    expect(onDone).toHaveBeenCalledOnce();
+  });
+
+  it('never calls back once stopped', () => {
+    const { wait, onDone, advance } = setup(true);
+    advance(2000);
+    wait.stop();
+    wait.setVisible(true);
+    advance(10_000);
+    expect(onDone).not.toHaveBeenCalled();
   });
 });
 

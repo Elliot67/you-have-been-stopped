@@ -16,6 +16,11 @@ import { pageState, stateReceivedAt } from './store';
 import { createTimer } from './timer';
 import { watchUrl } from './url-watcher';
 
+/**
+ * A request without an answer after this delay is considered lost and no longer holds back the next one: a reply
+ * that never comes (extension process killed on Firefox Android) must not stop the heartbeats of the page.
+ */
+const LOST_REQUEST_MS = HEARTBEAT_MS / 2;
 /** Window within which an older state never overwrites a newer one. */
 const STALE_WINDOW_MS = 60_000;
 
@@ -33,7 +38,8 @@ export default defineContentScript({
     let blockedPageRequested = false;
     let regularTimer: number | undefined;
     let preciseTimer: number | undefined;
-    let inFlight = false;
+    /** `performance.now()` when the request in flight was sent, `null` when none. */
+    let inFlightSince: number | null = null;
     let refreshAgain = false;
     // Replies can arrive out of order (heartbeat vs bypass vs push): an older request never overwrites a newer state.
     let requestSeq = 0;
@@ -96,12 +102,14 @@ export default defineContentScript({
     /** Heartbeat on tracked pages, plain `getState` otherwise. One request at a time, replies in order. */
     async function refresh() {
       if (ctx.isInvalid) return;
-      if (inFlight) {
+      if (inFlightSince !== null && performance.now() - inFlightSince < LOST_REQUEST_MS) {
         refreshAgain = true;
         return;
       }
-      inFlight = true;
-      window.clearTimeout(regularTimer);
+      const sentAt = performance.now();
+      inFlightSince = sentAt;
+      // Next heartbeat planned now, not only once the answer is in: it still comes if this request is lost.
+      scheduleRegular();
       try {
         const url = location.href;
         const seq = ++requestSeq;
@@ -117,7 +125,7 @@ export default defineContentScript({
           retryDelayMs = Math.min(retryDelayMs * 2, 30_000);
         }
       } finally {
-        inFlight = false;
+        if (inFlightSince === sentAt) inFlightSince = null;
         scheduleRegular();
         if (refreshAgain) {
           refreshAgain = false;
@@ -152,6 +160,13 @@ export default defineContentScript({
     ctx.addEventListener(document, 'fullscreenchange', () => {
       fullscreen = !!document.fullscreenElement;
       render();
+    });
+    // Back/forward cache: the page comes back as it was left, without a new load. A request sent as it left (hidden,
+    // blur) may never get its reply (Firefox), and the state is old: ask again now.
+    ctx.addEventListener(window, 'pageshow', (event) => {
+      if (!event.persisted) return;
+      inFlightSince = null;
+      void refresh();
     });
     watchUrl(ctx, () => void refresh());
 

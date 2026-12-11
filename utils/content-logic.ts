@@ -108,9 +108,58 @@ export function preciseExpiryDelayMs(state: PageState): number | null {
   return Math.max(PRECISE_EXPIRY_MIN_DELAY_MS, Math.round(remaining * 1000) + PRECISE_EXPIRY_MARGIN_MS);
 }
 
-/** Seconds left on the bypass wait (5 → 1), 0 once the buttons are available. */
-export function bypassWaitSecondsLeft(visibleElapsedMs: number): number {
-  return Math.max(0, Math.ceil((BYPASS_WAIT_MS - visibleElapsedMs) / 1000));
+export interface VisibleWait {
+  /** Pauses (page hidden) or resumes (page visible) the wait. */
+  setVisible: (visible: boolean) => void;
+  /** Visible time spent so far, capped at the duration. */
+  elapsedMs: () => number;
+  /** Cancels the wait: `onDone` is never called. */
+  stop: () => void;
+}
+
+/**
+ * Calls `onDone` once `durationMs` of visible time have passed (bypass wait). No polling: timestamps on each
+ * visibility change and a single timeout for the time left, so a busy page cannot make it late or jerky.
+ */
+export function createVisibleWait(
+  durationMs: number,
+  visible: boolean,
+  onDone: () => void,
+  now: () => number = () => performance.now(),
+): VisibleWait {
+  let spentMs = 0;
+  let visibleSince: number | null = null;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  let finished = false;
+
+  function finish() {
+    finished = true;
+    visibleSince = null;
+    spentMs = durationMs;
+    onDone();
+  }
+
+  function setVisible(next: boolean) {
+    if (finished) return;
+    if (next && visibleSince === null) {
+      visibleSince = now();
+      timeout = setTimeout(finish, Math.max(0, durationMs - spentMs));
+    } else if (!next && visibleSince !== null) {
+      spentMs += now() - visibleSince;
+      visibleSince = null;
+      clearTimeout(timeout);
+    }
+  }
+
+  setVisible(visible);
+  return {
+    setVisible,
+    elapsedMs: () => Math.min(durationMs, spentMs + (visibleSince === null ? 0 : now() - visibleSince)),
+    stop() {
+      finished = true;
+      clearTimeout(timeout);
+    },
+  };
 }
 
 /** Groups named on the blocking screen: the expired ones, or every matching group as a fallback. */

@@ -18,12 +18,12 @@ Mounted when `expired && blockMode === 'overlay'`, as early as `document.documen
 
 - Host: `position: fixed; inset: 0; z-index: 2147483647`.
 - Input lock: focus trapped in the dialog; `keydown`/`keyup`/`keypress` stopped on `window` capture phase unless the target is inside the overlay; `touchmove` and `wheel` prevented.
-- Scroll lock: save inline `overflow` of `html` and `body`, set `hidden`, restore on unmount.
+- Scroll lock: save inline `overflow` of `html` and `body`, set `hidden`, restore on unmount. The scroll position is saved before the lock and put back after it (`behavior: 'instant'`): with `html, body { height: 100% }` the lock clips the document to the screen and the browser sends the page back to the top.
 - Media: on mount pause every `HTMLMediaElement`, including inside open shadow roots; while mounted, a capture-phase `play` listener on `document` pauses any media that starts, and a sweep every second catches players inside shadow roots (`play` does not cross them).
 - Fullscreen: `document.exitFullscreen()` if `document.fullscreenElement`.
 - Mike: `mike-stop.avif` imported `?inline` (data URL in the content script, about 32 KB), so no web-accessible resource is exposed to sites. Chrome loads it even under a strict page CSP (`img-src 'self'`); if a browser refuses it, the `error` event removes the image (never a broken image).
 - Resilience: `MutationObserver` on `document.documentElement` re-appends the host if removed. Not meant to resist DevTools.
-- Bypass wait: 5 s countdown driven by `setInterval`, paused while `document.hidden`, reset each time the overlay is mounted.
+- Bypass wait: 5 s of visible time, reset each time the overlay is mounted. `createVisibleWait` (timestamps on `visibilitychange` and one timeout, no polling) enables the buttons. The bar is a CSS `@keyframes` animation of `transform` (compositor, no script update while it runs), paused while `document.hidden` and started again at the visible time already spent (negative `animation-delay`) when the page is back in view.
 - Button → `grantBypass` with `expiredGroupIds`. On success the overlay is removed as soon as the background answers (no confirmation delay).
 - "Close tab" → `closeTab`. "Settings" → `openOptions` message, the background calls `browser.runtime.openOptionsPage()` (not available to content scripts).
 - Accessibility: `role="dialog"`, `aria-modal="true"`, `aria-labelledby`.

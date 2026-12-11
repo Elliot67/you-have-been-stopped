@@ -124,6 +124,10 @@ function lockPage(host: HTMLElement, refocus: () => void): () => void {
   }
 
   // Scroll lock on <html> now and on <body> as soon as it exists (document_start).
+  // With `html, body { height: 100% }` (frequent on long feeds), `overflow: hidden` on both clips the document to the
+  // screen and the browser sends the page back to the top: the scroll position is saved now and put back on release.
+  const scrollX = window.scrollX;
+  const scrollY = window.scrollY;
   const overflowLocks = [overrideInlineStyle(document.documentElement, 'overflow', 'hidden')];
   let bodyLocked = false;
   const lockBody = () => {
@@ -132,7 +136,13 @@ function lockPage(host: HTMLElement, refocus: () => void): () => void {
     overflowLocks.push(overrideInlineStyle(document.body, 'overflow', 'hidden'));
   };
   lockBody();
-  releases.push(() => overflowLocks.forEach((lock) => lock.restore()));
+  releases.push(() => {
+    overflowLocks.forEach((lock) => lock.restore());
+    // `instant`: no smooth scrolling from the top, even when the site sets `scroll-behavior: smooth`.
+    if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
+      window.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' });
+    }
+  });
   releases.push(keepAttached(host, lockBody));
 
   // Media: pause everything now, and anything that starts later. Nothing resumes afterwards.

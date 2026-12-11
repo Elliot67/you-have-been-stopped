@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { BYPASS_WAIT_MS, blockingGroups, bypassWaitSecondsLeft, marker, splitMarked } from '../../utils/content-logic';
+import { BYPASS_WAIT_MS, blockingGroups, createVisibleWait, marker, splitMarked } from '../../utils/content-logic';
 import { displayGroupName, formatResetsAt } from '../../utils/display';
 import { formatDuration, formatTimer } from '../../utils/format';
 import { t } from '../../utils/i18n';
@@ -32,20 +32,14 @@ const usage = computed(() => {
 });
 
 // Bypass wait: 5 s of visible time, starting again every time the blocking screen is mounted.
-const visibleMs = ref(0);
-const waitLeft = computed(() => bypassWaitSecondsLeft(visibleMs.value));
-/** 0 to 1, drives the progress bar along the bottom of the extra time box (no countdown text). */
-const waitProgress = computed(() => Math.min(1, visibleMs.value / BYPASS_WAIT_MS));
-let lastCheck = performance.now();
-let wasHidden = document.hidden;
-function accumulate() {
-  const now = performance.now();
-  if (!wasHidden) visibleMs.value += now - lastCheck;
-  lastCheck = now;
-  wasHidden = document.hidden;
-  if (waitLeft.value === 0) window.clearInterval(waitInterval);
-}
-const waitInterval = window.setInterval(accumulate, 100);
+// `waitDone` enables the buttons; the bar is a CSS animation (compositor), never updated from script while it runs.
+const waitDone = ref(false);
+const waitVisible = ref(!document.hidden);
+const wait = createVisibleWait(BYPASS_WAIT_MS, waitVisible.value, () => (waitDone.value = true));
+/** Visible time already spent when the bar animation was last started: it starts that far in (negative delay). */
+const waitOffsetMs = ref(0);
+/** Key of the bar fill: a new value restarts its animation. */
+const waitRun = ref(0);
 
 const pending = ref(false);
 const granted = ref<number | null>(null);
@@ -55,11 +49,11 @@ const bypassText = computed(() => {
 });
 const announcement = computed(() => {
   if (granted.value !== null) return bypassText.value;
-  return waitLeft.value === 0 ? t('content_bypassReady') : '';
+  return waitDone.value ? t('content_bypassReady') : '';
 });
 
 async function onGrant(seconds: number) {
-  if (pending.value || waitLeft.value > 0 || granted.value !== null) return;
+  if (pending.value || !waitDone.value || granted.value !== null) return;
   pending.value = true;
   const ok = await props.grant(seconds);
   pending.value = false;
@@ -86,8 +80,15 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
+/** Pauses the wait while the page is hidden; back in view, the bar starts again from the visible time spent. */
 function onVisibilityChange() {
-  accumulate();
+  const visible = !document.hidden;
+  wait.setVisible(visible);
+  if (visible && !waitVisible.value) {
+    waitOffsetMs.value = wait.elapsedMs();
+    waitRun.value += 1;
+  }
+  waitVisible.value = visible;
 }
 
 onMounted(() => {
@@ -95,7 +96,7 @@ onMounted(() => {
   root.value?.focus({ preventScroll: true });
 });
 onBeforeUnmount(() => {
-  window.clearInterval(waitInterval);
+  wait.stop();
   document.removeEventListener('visibilitychange', onVisibilityChange);
 });
 </script>
@@ -153,8 +154,8 @@ onBeforeUnmount(() => {
             :key="seconds"
             type="button"
             class="btn"
-            :class="{ 'btn--primary': waitLeft === 0 && granted === null }"
-            :disabled="waitLeft > 0 || pending || granted !== null"
+            :class="{ 'btn--primary': waitDone && granted === null }"
+            :disabled="!waitDone || pending || granted !== null"
             :data-testid="`yhbs-bypass-${seconds}`"
             @click="onGrant(seconds)"
           >
@@ -164,15 +165,19 @@ onBeforeUnmount(() => {
         <p class="sr-only" aria-live="polite">{{ announcement }}</p>
         <div
           class="wait"
-          :class="{ 'wait--done': waitLeft === 0 }"
+          :class="{ 'wait--done': waitDone, 'wait--paused': !waitVisible }"
           role="progressbar"
           aria-valuemin="0"
           aria-valuemax="100"
-          :aria-valuenow="Math.round(waitProgress * 100)"
+          :aria-valuenow="waitDone ? 100 : 0"
           :aria-label="t('content_waitLabel')"
           data-testid="yhbs-wait"
         >
-          <div class="wait__fill" :style="{ transform: `scaleX(${waitProgress})` }" />
+          <div
+            :key="waitRun"
+            class="wait__fill"
+            :style="{ animationDuration: `${BYPASS_WAIT_MS}ms`, animationDelay: `-${waitOffsetMs}ms` }"
+          />
         </div>
       </section>
 

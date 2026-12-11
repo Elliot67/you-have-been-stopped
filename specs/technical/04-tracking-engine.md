@@ -9,10 +9,11 @@ MV3 backgrounds can be suspended at any time, so LeechBlock's in-memory `setInte
 ## Content side
 
 - On a tracked page, send `heartbeat` every `HEARTBEAT_MS = 5000` while the document is visible.
-- Also send immediately on: load, `visibilitychange`, `focus`, `blur`, URL change.
+- Also send immediately on: load, `visibilitychange`, `focus`, `blur`, URL change, and `pageshow` with `persisted` (page back from the back/forward cache, which may have left with a request whose reply never comes: the request in flight no longer holds it back).
 - No periodic heartbeat while hidden.
 - **Precise expiry**: when `remainingSeconds` (or `bypassRemainingSeconds`) < 5 and counting, schedule one extra heartbeat at the expected expiry time.
 - Between heartbeats, the timer interpolates locally when `counting` is true.
+- One request at a time, but a request without an answer after `HEARTBEAT_MS / 2` is considered lost and no longer holds back the next one, and the next regular heartbeat is planned when a request is sent. A reply that never comes (extension process killed on Firefox Android) would otherwise stop the heartbeats of the page until reload, while the timer keeps interpolating and the background counts nothing.
 - Blocked pages keep their 5 s heartbeat while visible (it never counts) so a period reset unblocks them.
 
 ## Background side, on each heartbeat
